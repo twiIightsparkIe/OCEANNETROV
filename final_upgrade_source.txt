@@ -1,0 +1,3499 @@
+
+======================================================================
+dashboard.py
+======================================================================
+from pathlib import Path
+import json
+import math
+
+import cv2
+import numpy as np
+import pandas as pd
+import streamlit as st
+import plotly.express as px
+
+from mission_control import (
+    render_mission_control,
+    render_mission_history,
+    render_zone_table,
+    load_engine,
+    mission,
+    summarize,
+    stop_mission,
+    mission_pdf,
+    export_panel
+)
+
+from blue_carbon_engine import estimate_carbon
+
+ROOT = Path(__file__).resolve().parent
+RUNS = ROOT / "runs"
+
+st.set_page_config(
+    page_title="OCEAN-NET",
+    page_icon="🌊",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+st.markdown("""
+<style>
+.stApp {
+    background-color: #071521;
+}
+[data-testid="stSidebar"] {
+    background-color: #0B2030;
+}
+[data-testid="stMetric"] {
+    background-color: #102737;
+    border: 1px solid #23495B;
+    border-radius: 12px;
+    padding: 16px;
+}
+h1, h2, h3 {
+    color: #D9F7FF;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+def latest_run(prefix):
+    paths = sorted(
+        [p for p in RUNS.glob(prefix + "*")
+         if p.is_dir()],
+        reverse=True
+    )
+    return paths[0] if paths else None
+
+
+def show_csv(path):
+    try:
+        df = pd.read_csv(path)
+        st.caption(path.name)
+        st.dataframe(df, use_container_width=True)
+        return df
+    except Exception as exc:
+        st.warning(str(exc))
+        return None
+
+
+def show_evidence(directory):
+    if directory is None or not directory.exists():
+        st.info("Evidence directory unavailable.")
+        return
+
+    st.caption(str(directory.relative_to(ROOT)))
+
+    for file in sorted(directory.glob("*.csv")):
+        if any(x in file.name for x in [
+            "summary", "metrics", "comparison",
+            "sensitivity", "convergence", "ablation",
+            "stability", "scenario", "pareto", "bootstrap"
+        ]) and "per_image" not in file.name:
+            with st.expander(file.name):
+                show_csv(file)
+
+    for file in sorted(directory.glob("*.png")):
+        with st.expander(file.name):
+            st.image(str(file))
+
+    for file in sorted(directory.glob("*.json")):
+        if any(x in file.name for x in [
+            "summary", "receipt", "config",
+            "protocol", "comparison"
+        ]):
+            with st.expander(file.name):
+                try:
+                    st.json(json.loads(file.read_text()))
+                except Exception as exc:
+                    st.warning(str(exc))
+
+
+def metrics(data, keys):
+    cols = st.columns(min(3, len(keys)))
+
+    for i, (key, label, unit) in enumerate(keys):
+        value = data.get(key)
+
+        display = (
+            "Unavailable" if value is None
+            else f"{value:,.3f} {unit}"
+        )
+
+        cols[i % len(cols)].metric(label, display)
+
+
+def scenario_inputs(prefix):
+    st.caption(
+        "Illustrative scenario using operator-defined area "
+        "and assumed ecological coefficients."
+    )
+
+    a, b = st.columns(2)
+
+    area = a.number_input(
+        "Survey area (m²)",
+        min_value=0.0,
+        value=100.0,
+        key=prefix + "_area"
+    )
+
+    coverage = b.slider(
+        "Seagrass coverage (%)",
+        0.0, 100.0, 50.0,
+        key=prefix + "_coverage"
+    )
+
+    return area, coverage
+
+
+def carbon_warning():
+    st.warning(
+        "Illustrative modelling only. "
+        "Physical area calibration, representative coverage, "
+        "ecological coefficients and field carbon stock "
+        "have not been independently verified."
+    )
+
+
+def overview():
+    st.title("OCEAN-NET")
+    st.subheader("Marine Intelligence Command Center")
+
+    st.markdown(
+        "AI-powered underwater habitat monitoring, "
+        "blue carbon modelling and environmental analytics."
+    )
+
+    cols = st.columns(4)
+    cols[0].metric("Coral classes", 7)
+    cols[1].metric("Carbon pools", 3)
+    cols[2].metric("Monte Carlo simulations", "10,000")
+    cols[3].metric("Mission input modes", 2)
+
+    st.subheader("System architecture")
+
+    st.code("""
+USB Camera OR Uploaded Video
+             |
+             v
+      Habitat AI Engine
+       /            \
+Coral Detection   Seagrass Segmentation
+       \            /
+        Habitat Analytics
+                |
+         Survey Zone Model
+                |
+         Blue Carbon Engine
+                |
+   Conservation / Uncertainty / Footprint
+                |
+       Dashboard and Reports
+    """, language="text")
+
+    st.info(
+        "Arduino Mega operates independently through "
+        "its existing control protocol. OCEAN-NET "
+        "does not send robot control commands."
+    )
+
+    st.subheader("Model evaluation")
+
+    a, b = st.columns(2)
+
+    a.metric(
+        "External coral micro F1",
+        "42.06%"
+    )
+    a.caption(
+        "226 images, 251 annotated objects. "
+        "External diagnostic evaluation."
+    )
+
+    b.metric(
+        "External seagrass coverage MAE",
+        "24.70 pp"
+    )
+    b.caption(
+        "1,204 images. Substantial external-domain error."
+    )
+
+    st.warning(
+        "The system is an experimental research prototype. "
+        "Independent field accuracy and carbon estimates "
+        "are not yet verified."
+    )
+
+
+def image_analyzer():
+    st.title("Image Analyzer")
+
+    mode = st.selectbox(
+        "AI inference mode",
+        ["accurate", "fast"]
+    )
+
+    uploaded = st.file_uploader(
+        "Upload underwater image",
+        type=["jpg", "jpeg", "png", "bmp"]
+    )
+
+    if uploaded is None:
+        return
+
+    frame = cv2.imdecode(
+        np.frombuffer(uploaded.getbuffer(), np.uint8),
+        cv2.IMREAD_COLOR
+    )
+
+    if frame is None:
+        st.error("Invalid image.")
+        return
+
+    st.image(
+        cv2.cvtColor(frame, cv2.COLOR_BGR2RGB),
+        caption="Original image",
+        width=600
+    )
+
+    if st.button("Analyze image", type="primary"):
+        try:
+            with st.spinner("Running habitat AI..."):
+                engine = load_engine(mode)
+                result, predictions, mask = engine.analyze(frame)
+
+                from habitat_engine import visualize
+
+                preview = visualize(
+                    frame, result, predictions, mask
+                )
+
+                st.session_state.image_analysis = (
+                    result, predictions, mask, preview
+                )
+        except Exception as exc:
+            st.exception(exc)
+
+    if "image_analysis" in st.session_state:
+        result, predictions, mask, preview = (
+            st.session_state.image_analysis
+        )
+
+        st.image(
+            cv2.cvtColor(preview, cv2.COLOR_BGR2RGB),
+            caption="AI habitat analysis"
+        )
+
+        metrics(result, [
+            ("coral_detection_count", "Coral detections", ""),
+            ("seagrass_coverage_percent", "Coverage", "%"),
+            ("combined_analysis_ms", "Latency", "ms"),
+            ("detected_morphology_richness", "Richness", ""),
+            ("morphology_shannon_index", "Shannon index", "")
+        ])
+
+        st.image(
+            mask.astype(np.uint8) * 255,
+            caption="Predicted seagrass mask",
+            width=350
+        )
+
+        st.json(result)
+
+        if predictions:
+            st.dataframe(pd.DataFrame(predictions))
+
+        ok, encoded = cv2.imencode(".jpg", preview)
+
+        if ok:
+            st.download_button(
+                "Download analyzed image",
+                encoded.tobytes(),
+                "ocean_net_analysis.jpg",
+                "image/jpeg"
+            )
+
+        st.download_button(
+            "Download analysis JSON",
+            json.dumps(result, indent=2, default=str),
+            "image_analysis.json",
+            "application/json"
+        )
+
+
+def coral_intelligence():
+    st.title("Coral Intelligence")
+
+    st.caption(
+        "Morphology detection, not verified species "
+        "identification or unique colony counting."
+    )
+
+    st.subheader("Current mission")
+
+    summary = summarize(mission())
+    counts = summary.get("coral_class_counts", {})
+
+    if counts:
+        df = pd.DataFrame({
+            "Morphology": list(counts),
+            "Observations": list(counts.values())
+        })
+
+        st.plotly_chart(
+            px.bar(
+                df, x="Morphology", y="Observations",
+                color="Morphology",
+                template="plotly_dark"
+            )
+        )
+    else:
+        st.info("No mission observations yet.")
+
+    st.subheader("Locked coral model")
+    show_evidence(RUNS / "coral_v3_locked")
+
+    st.subheader("External coral evaluation")
+    show_evidence(
+        RUNS / "external_coral_v3_evaluation"
+    )
+
+
+def seagrass_intelligence():
+    st.title("Seagrass Intelligence")
+
+    rows = mission()["rows"]
+
+    if rows:
+        df = pd.DataFrame(rows)
+
+        st.plotly_chart(
+            px.line(
+                df,
+                x="timestamp_seconds",
+                y="coverage_percent",
+                title="Mission coverage timeline",
+                template="plotly_dark"
+            )
+        )
+
+        st.dataframe(df)
+
+    st.subheader("Locked segmentation model")
+    show_evidence(RUNS / "seagrass_v4_locked")
+
+    st.subheader("External evaluation")
+    show_evidence(
+        RUNS / "external_seagrass_evaluation_full"
+    )
+
+    st.warning(
+        "Predicted pixel coverage is not automatically "
+        "equivalent to calibrated seabed area. "
+        "False-positive seagrass masks remain possible."
+    )
+
+
+def blue_carbon():
+    st.title("Blue Carbon Intelligence")
+    carbon_warning()
+
+    area, coverage = scenario_inputs("carbon")
+
+    r = estimate_carbon(area, coverage)
+
+    metrics(r, [
+        ("estimated_seagrass_area_m2", "Habitat area", "m²"),
+        ("total_carbon_kg_c", "Carbon stock", "kg C"),
+        ("stock_co2_equivalent_kg", "Stock CO2 equivalent", "kg"),
+        ("annual_sequestration_kg_c", "Annual sequestration", "kg C/yr"),
+        ("annual_sequestration_kg_co2e", "Annual sequestration", "kg CO2e/yr")
+    ])
+
+    pools = pd.DataFrame({
+        "Pool": [
+            "Aboveground biomass",
+            "Belowground biomass",
+            "Sediment organic carbon"
+        ],
+        "Carbon": [
+            r["aboveground_carbon_kg_c"],
+            r["belowground_carbon_kg_c"],
+            r["sediment_carbon_kg_c"]
+        ]
+    })
+
+    if pools.Carbon.sum() > 0:
+        st.plotly_chart(
+            px.pie(
+                pools, names="Pool", values="Carbon",
+                hole=.45, template="plotly_dark"
+            )
+        )
+
+    st.subheader("Coverage sensitivity")
+
+    df = pd.DataFrame([
+        {
+            "Coverage (%)": c,
+            "Carbon stock (kg C)":
+                estimate_carbon(area, c)["total_carbon_kg_c"]
+        }
+        for c in np.linspace(0, 100, 21)
+    ])
+
+    st.plotly_chart(
+        px.line(
+            df,
+            x="Coverage (%)",
+            y="Carbon stock (kg C)",
+            template="plotly_dark"
+        )
+    )
+
+    st.json(r)
+
+    st.subheader("Original engine evidence")
+    show_evidence(latest_run("blue_carbon_20"))
+
+
+def conservation():
+    st.title("Conservation Intelligence")
+    carbon_warning()
+
+    area, coverage = scenario_inputs("conservation")
+    r = estimate_carbon(area, coverage)
+
+    loss = st.slider(
+        "Business-as-usual habitat loss (%)",
+        0, 100, 30
+    ) / 100
+
+    release = st.slider(
+        "Affected carbon release (%)",
+        0, 100, 50
+    ) / 100
+
+    effectiveness = st.slider(
+        "Assumed conservation effectiveness (%)",
+        0, 100, 50
+    ) / 100
+
+    stock = r["total_carbon_kg_c"]
+    habitat = r["estimated_seagrass_area_m2"]
+    annual = r["annual_sequestration_kg_co2e"]
+
+    bau = stock * loss * release * 44 / 12
+    conserved = bau * (1 - effectiveness)
+
+    result = {
+        "lost_habitat_m2": habitat * loss,
+        "carbon_at_risk_kg_c": stock * loss,
+        "bau_emissions_kg_co2e": bau,
+        "conservation_emissions_kg_co2e": conserved,
+        "avoided_emissions_kg_co2e": bau - conserved,
+        "protected_carbon_kg_c":
+            stock * loss * effectiveness,
+        "preserved_annual_sequestration_kg_co2e":
+            annual * loss * effectiveness
+    }
+
+    metrics(result, [
+        ("carbon_at_risk_kg_c", "Carbon at risk", "kg C"),
+        ("bau_emissions_kg_co2e", "Potential emissions", "kg CO2e"),
+        ("avoided_emissions_kg_co2e", "Potential avoided emissions", "kg CO2e"),
+        ("protected_carbon_kg_c", "Protected carbon", "kg C"),
+        ("preserved_annual_sequestration_kg_co2e",
+         "Preserved annual sequestration", "kg CO2e/yr")
+    ])
+
+    df = pd.DataFrame({
+        "Scenario": ["Business as usual", "Conservation"],
+        "Potential emissions": [bau, conserved]
+    })
+
+    st.plotly_chart(
+        px.bar(
+            df, x="Scenario", y="Potential emissions",
+            color="Scenario", template="plotly_dark"
+        )
+    )
+
+    st.caption(
+        "Assumed conservation effectiveness is not "
+        "a measured causal impact of OCEAN-NET."
+    )
+
+    st.subheader("Original scenario engine evidence")
+    show_evidence(latest_run("carbon_scenarios_20"))
+
+
+def uncertainty():
+    st.title("Monte Carlo Uncertainty")
+    carbon_warning()
+
+    st.subheader("Interactive scenario simulation")
+
+    area, coverage = scenario_inputs("uncertainty")
+
+    n = st.selectbox(
+        "Simulation count",
+        [1000, 5000, 10000, 20000],
+        index=2
+    )
+
+    area_unc = st.slider(
+        "Area relative uncertainty (%)",
+        0, 50, 10
+    ) / 100
+
+    cover_unc = st.slider(
+        "Coverage uncertainty (percentage points)",
+        0, 40, 10
+    )
+
+    density_unc = st.slider(
+        "Carbon density relative uncertainty (%)",
+        0, 80, 30
+    ) / 100
+
+    seed = int(st.number_input(
+        "Random seed", min_value=0, value=42
+    ))
+
+    if st.button("Run Monte Carlo simulation"):
+        rng = np.random.default_rng(seed)
+
+        sampled_area = np.maximum(
+            0, rng.normal(area, area * area_unc, n)
+        )
+
+        sampled_cover = np.clip(
+            rng.normal(coverage, cover_unc, n),
+            0, 100
+        )
+
+        baseline = estimate_carbon(1, 100)
+        density = baseline["total_carbon_kg_c"]
+
+        sampled_density = np.maximum(
+            0,
+            rng.normal(
+                density, density * density_unc, n
+            )
+        )
+
+        habitat = sampled_area * sampled_cover / 100
+        stock = habitat * sampled_density
+
+        df = pd.DataFrame({
+            "survey_area_m2": sampled_area,
+            "coverage_percent": sampled_cover,
+            "carbon_density_kg_c_m2": sampled_density,
+            "habitat_area_m2": habitat,
+            "carbon_stock_kg_c": stock,
+            "stock_co2_equivalent_kg": stock * 44 / 12
+        })
+
+        st.session_state.mc_dashboard = df
+
+    if "mc_dashboard" in st.session_state:
+        df = st.session_state.mc_dashboard
+        stock = df.carbon_stock_kg_c
+
+        a, b, c = st.columns(3)
+
+        a.metric("Mean stock", f"{stock.mean():.2f} kg C")
+        b.metric("2.5th percentile", f"{stock.quantile(.025):.2f}")
+        c.metric("97.5th percentile", f"{stock.quantile(.975):.2f}")
+
+        st.plotly_chart(
+            px.histogram(
+                df, x="carbon_stock_kg_c",
+                nbins=50,
+                template="plotly_dark"
+            )
+        )
+
+        corr = df.corr(method="spearman")[
+            "carbon_stock_kg_c"
+        ].drop([
+            "carbon_stock_kg_c",
+            "stock_co2_equivalent_kg",
+            "habitat_area_m2"
+        ])
+
+        st.plotly_chart(
+            px.bar(
+                x=corr.index,
+                y=corr.values,
+                labels={"x": "Parameter", "y": "Spearman rho"},
+                template="plotly_dark"
+            )
+        )
+
+        st.download_button(
+            "Download interactive simulations",
+            df.to_csv(index=False),
+            "interactive_monte_carlo.csv",
+            "text/csv"
+        )
+
+    st.caption(
+        "Interactive simplified three-parameter simulation. "
+        "The full original 13-parameter research simulation "
+        "is retained below. Percentiles are conditional "
+        "simulation intervals, not validated field confidence intervals."
+    )
+
+    st.subheader("Full research uncertainty engine")
+    show_evidence(latest_run("uncertainty_20"))
+
+
+def footprint():
+    st.title("Environmental Footprint")
+
+    st.caption(
+        "Nominal component assumptions from the ROV "
+        "specification. Actual power has not been measured."
+    )
+
+    a, b = st.columns(2)
+
+    duration = a.number_input(
+        "Mission duration (hours)",
+        min_value=0.0, value=1.0
+    )
+
+    computing_duration = b.number_input(
+        "AI computing duration (hours)",
+        min_value=0.0, value=1.0
+    )
+
+    thrusters = st.number_input(
+        "Nominal combined propulsion power (W)",
+        min_value=0.0, value=144.0
+    )
+
+    duty = st.slider(
+        "Assumed average propulsion duty (%)",
+        0, 100, 50
+    ) / 100
+
+    electronics = st.number_input(
+        "Camera, controller, sensors and lighting (W)",
+        min_value=0.0, value=13.5
+    )
+
+    compute_power = st.number_input(
+        "Assumed computer power (W)",
+        min_value=0.0, value=35.0
+    )
+
+    efficiency = st.slider(
+        "Charging efficiency (%)",
+        1, 100, 85
+    ) / 100
+
+    factor = st.number_input(
+        "Assumed electricity emission factor (kg CO2e/kWh)",
+        min_value=0.0, value=.8
+    )
+
+    training = st.number_input(
+        "Total model training energy (kWh)",
+        min_value=0.0, value=.4
+    )
+
+    allocation = st.slider(
+        "Training allocation to this mission (%)",
+        0.0, 100.0, 1.0
+    ) / 100
+
+    battery = (
+        thrusters * duty + electronics
+    ) * duration / 1000
+
+    charging = battery / efficiency
+    computing = compute_power * computing_duration / 1000
+    allocated = training * allocation
+
+    total = charging + computing + allocated
+    emissions = total * factor
+
+    result = {
+        "battery_energy_kwh": battery,
+        "charging_energy_kwh": charging,
+        "computing_energy_kwh": computing,
+        "allocated_training_energy_kwh": allocated,
+        "total_energy_kwh": total,
+        "total_emissions_kg_co2e": emissions
+    }
+
+    metrics(result, [
+        ("battery_energy_kwh", "Battery energy", "kWh"),
+        ("total_energy_kwh", "Total allocated energy", "kWh"),
+        ("total_emissions_kg_co2e", "Estimated footprint", "kg CO2e")
+    ])
+
+    df = pd.DataFrame({
+        "Component": [
+            "ROV charging", "AI computing", "Allocated training"
+        ],
+        "Energy (kWh)": [charging, computing, allocated]
+    })
+
+    st.plotly_chart(
+        px.bar(
+            df, x="Component", y="Energy (kWh)",
+            color="Component",
+            template="plotly_dark"
+        )
+    )
+
+    avoided = st.number_input(
+        "Hypothetical avoided emissions (kg CO2e)",
+        min_value=0.0, value=43.65625
+    )
+
+    st.metric(
+        "Conditional benefit minus footprint",
+        f"{avoided - emissions:.3f} kg CO2e"
+    )
+
+    st.warning(
+        "Conditional comparison only. Net climate benefit "
+        "and actual hardware consumption are unverified."
+    )
+
+    st.subheader("Original footprint engine evidence")
+    show_evidence(latest_run("footprint_20"))
+
+
+def evaluation():
+    st.title("Model Evaluation and Ablation")
+
+    directories = {
+        "Coral locked model":
+            RUNS / "coral_v3_locked",
+        "Seagrass locked model":
+            RUNS / "seagrass_v4_locked",
+        "External coral":
+            RUNS / "external_coral_v3_evaluation",
+        "External seagrass":
+            RUNS / "external_seagrass_evaluation_full",
+        "Coral ablation":
+            latest_run("coral_v3_ablation_20"),
+        "Habitat integration":
+            latest_run("habitat_integration_20")
+    }
+
+    name = st.selectbox(
+        "Evaluation experiment",
+        list(directories)
+    )
+
+    show_evidence(directories[name])
+
+    st.warning(
+        "External diagnostic evaluation is not "
+        "independent blind field validation."
+    )
+
+
+def reports():
+    st.title("Research Reports")
+
+    m = mission()
+
+    if m["output"] and m["status"] not in [
+        "running", "paused"
+    ]:
+        export_panel(
+            summarize(m), m["output"], "reports"
+        )
+    else:
+        st.info(
+            "Complete or stop a mission before exporting "
+            "the finalized video and mission report."
+        )
+
+    st.subheader("Research evidence")
+
+    for name, prefix in [
+        ("Habitat integration", "habitat_integration_20"),
+        ("Blue carbon", "blue_carbon_20"),
+        ("Conservation", "carbon_scenarios_20"),
+        ("Uncertainty", "uncertainty_20"),
+        ("Environmental footprint", "footprint_20")
+    ]:
+        with st.expander(name):
+            show_evidence(latest_run(prefix))
+
+
+# SIDEBAR
+
+st.sidebar.title("🌊 OCEAN-NET")
+st.sidebar.caption("Marine Intelligence Platform")
+
+pages = [
+    "Overview",
+    "Mission Control",
+    "Image Analyzer",
+    "Coral Intelligence",
+    "Seagrass Intelligence",
+    "Survey Zones",
+    "Blue Carbon Intelligence",
+    "Conservation",
+    "Uncertainty",
+    "Environmental Footprint",
+    "Model Evaluation",
+    "Mission History",
+    "Research Reports"
+]
+
+active = mission()["status"] in ["running", "paused"]
+
+if active:
+    st.session_state["navigation"] = "Mission Control"
+
+page = st.sidebar.radio(
+    "Navigation",
+    pages,
+    key="navigation",
+    disabled=active
+)
+
+if active:
+    st.sidebar.info(
+        "Stop the active mission to change pages."
+    )
+
+st.sidebar.divider()
+st.sidebar.caption("ROV control: Independent")
+st.sidebar.caption("AI inference: Local")
+st.sidebar.caption("Carbon estimates: Experimental")
+
+handlers = {
+    "Overview": overview,
+    "Mission Control": render_mission_control,
+    "Image Analyzer": image_analyzer,
+    "Coral Intelligence": coral_intelligence,
+    "Seagrass Intelligence": seagrass_intelligence,
+    "Survey Zones": render_zone_table,
+    "Blue Carbon Intelligence": blue_carbon,
+    "Conservation": conservation,
+    "Uncertainty": uncertainty,
+    "Environmental Footprint": footprint,
+    "Model Evaluation": evaluation,
+    "Mission History": render_mission_history,
+    "Research Reports": reports
+}
+
+try:
+    handlers[page]()
+except Exception as exc:
+    st.exception(exc)
+
+st.divider()
+st.caption(
+    "OCEAN-NET | AI-driven marine habitat monitoring "
+    "and conditional blue carbon modelling"
+)
+
+======================================================================
+blue_carbon_engine.py
+======================================================================
+from pathlib import Path
+from datetime import datetime
+import argparse
+import json
+import math
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent
+
+CO2_FACTOR = 44 / 12
+
+# Illustrative parameters for software testing only.
+# Replace with documented site-specific or literature values.
+DEFAULT_PARAMETERS = {
+    "aboveground_biomass_kg_m2": 0.15,
+    "belowground_biomass_kg_m2": 0.35,
+    "aboveground_carbon_fraction": 0.35,
+    "belowground_carbon_fraction": 0.35,
+    "sediment_depth_m": 0.30,
+    "sediment_dry_bulk_density_kg_m3": 1000.0,
+    "sediment_organic_carbon_fraction": 0.01,
+    "annual_sequestration_kg_c_m2": 0.08
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def validate(area, coverage, parameters):
+    require(
+        math.isfinite(area) and area > 0,
+        "Survey area must be positive"
+    )
+
+    require(
+        math.isfinite(coverage) and 0 <= coverage <= 100,
+        "Coverage must be between 0 and 100"
+    )
+
+    for key in DEFAULT_PARAMETERS:
+        require(key in parameters, f"Missing parameter: {key}")
+
+        value = parameters[key]
+
+        require(
+            isinstance(value, (int, float))
+            and math.isfinite(value)
+            and value >= 0,
+            f"Invalid parameter: {key}"
+        )
+
+        if "fraction" in key:
+            require(value <= 1, f"Invalid fraction: {key}")
+
+
+def estimate_carbon(
+    survey_area_m2,
+    coverage_percent,
+    parameters=None
+):
+    p = dict(
+        DEFAULT_PARAMETERS if parameters is None else parameters
+    )
+
+    validate(survey_area_m2, coverage_percent, p)
+
+    habitat_area = survey_area_m2 * coverage_percent / 100
+
+    aboveground = (
+        habitat_area
+        * p["aboveground_biomass_kg_m2"]
+        * p["aboveground_carbon_fraction"]
+    )
+
+    belowground = (
+        habitat_area
+        * p["belowground_biomass_kg_m2"]
+        * p["belowground_carbon_fraction"]
+    )
+
+    sediment = (
+        habitat_area
+        * p["sediment_depth_m"]
+        * p["sediment_dry_bulk_density_kg_m3"]
+        * p["sediment_organic_carbon_fraction"]
+    )
+
+    biomass = aboveground + belowground
+    total = biomass + sediment
+
+    annual = (
+        habitat_area
+        * p["annual_sequestration_kg_c_m2"]
+    )
+
+    return {
+        "survey_area_m2": survey_area_m2,
+        "coverage_percent": coverage_percent,
+        "estimated_seagrass_area_m2": habitat_area,
+
+        "aboveground_carbon_kg_c": aboveground,
+        "belowground_carbon_kg_c": belowground,
+        "biomass_carbon_kg_c": biomass,
+        "sediment_carbon_kg_c": sediment,
+
+        "total_carbon_kg_c": total,
+        "total_carbon_t_c": total / 1000,
+
+        "stock_co2_equivalent_kg": total * CO2_FACTOR,
+        "stock_co2_equivalent_t": total * CO2_FACTOR / 1000,
+
+        "annual_sequestration_kg_c": annual,
+        "annual_sequestration_t_c": annual / 1000,
+
+        "annual_sequestration_kg_co2e": annual * CO2_FACTOR,
+        "annual_sequestration_t_co2e": annual * CO2_FACTOR / 1000,
+
+        "biomass_share_percent":
+            biomass / total * 100 if total else None,
+
+        "sediment_share_percent":
+            sediment / total * 100 if total else None,
+
+        "carbon_density_kg_c_m2":
+            total / habitat_area if habitat_area else None,
+
+        "parameters": p,
+
+        "estimate_status": "illustrative_scenario",
+        "parameter_sources_verified": False,
+        "physical_calibration_verified": False,
+        "field_accuracy_verified": False,
+        "uncertainty_quantified": False,
+        "verified_carbon_credits": False
+    }
+
+
+def estimate_from_observation(observation):
+    # Prevent uncalibrated AI coverage from becoming
+    # a claimed real-world carbon measurement.
+
+    return {
+        "coverage_percent":
+            observation.get("seagrass_coverage_percent"),
+
+        "carbon_stock_kg_c": None,
+        "annual_sequestration_kg_c": None,
+        "carbon_ready": False,
+
+        "status": "CALIBRATION_REQUIRED",
+
+        "reason": (
+            "Image coverage alone cannot establish physical "
+            "habitat area or verified carbon stock."
+        )
+    }
+
+
+def self_test():
+    zero = estimate_carbon(100, 0)
+    half = estimate_carbon(100, 50)
+    full = estimate_carbon(100, 100)
+    double = estimate_carbon(200, 50)
+
+    assert zero["total_carbon_kg_c"] == 0
+    assert zero["annual_sequestration_kg_c"] == 0
+
+    assert half["estimated_seagrass_area_m2"] == 50
+
+    assert math.isclose(
+        full["total_carbon_kg_c"],
+        2 * half["total_carbon_kg_c"]
+    )
+
+    assert math.isclose(
+        double["total_carbon_kg_c"],
+        full["total_carbon_kg_c"]
+    )
+
+    assert math.isclose(
+        half["total_carbon_kg_c"],
+        half["aboveground_carbon_kg_c"]
+        + half["belowground_carbon_kg_c"]
+        + half["sediment_carbon_kg_c"]
+    )
+
+    assert math.isclose(
+        half["stock_co2_equivalent_kg"],
+        half["total_carbon_kg_c"] * 44 / 12
+    )
+
+    assert math.isclose(
+        half["total_carbon_kg_c"], 158.75
+    )
+
+    assert math.isclose(
+        half["annual_sequestration_kg_c"], 4.0
+    )
+
+    for area, coverage in [
+        (-1, 50), (0, 50), (100, -1), (100, 101)
+    ]:
+        try:
+            estimate_carbon(area, coverage)
+        except ValueError:
+            continue
+
+        raise AssertionError("Invalid input accepted")
+
+    blocked = estimate_from_observation({
+        "seagrass_coverage_percent": 35.78
+    })
+
+    assert blocked["carbon_stock_kg_c"] is None
+    assert blocked["carbon_ready"] is False
+
+    print("Mathematical validation: PASS")
+    print("Zero coverage test: PASS")
+    print("Area scaling test: PASS")
+    print("Carbon pool consistency: PASS")
+    print("CO2 conversion test: PASS")
+    print("Invalid input rejection: PASS")
+    print("Uncalibrated observation protection: PASS")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--area", type=float, default=100
+    )
+
+    parser.add_argument(
+        "--coverage", type=float, default=50
+    )
+
+    args = parser.parse_args()
+
+    print("=" * 65)
+    print("OCEAN-NET — BLUE CARBON ESTIMATION ENGINE")
+    print("=" * 65)
+
+    self_test()
+
+    output = ROOT / "runs" / (
+        "blue_carbon_" + datetime.now().strftime(
+            "%Y%m%d_%H%M%S_%f"
+        )
+    )
+
+    output.mkdir(parents=True)
+
+    result = estimate_carbon(
+        args.area, args.coverage
+    )
+
+    scenarios = []
+
+    for coverage in [0, 10, 25, 50, 75, 100]:
+        r = estimate_carbon(args.area, coverage)
+
+        scenarios.append({
+            k: v for k, v in r.items()
+            if k != "parameters"
+        })
+
+    pd.DataFrame(scenarios).to_csv(
+        output / "coverage_scenarios.csv",
+        index=False
+    )
+
+    (output / "carbon_estimate.json").write_text(
+        json.dumps(result, indent=2, allow_nan=False)
+    )
+
+    parameter_rows = [
+        {
+            "parameter": key,
+            "value": value,
+            "source": "Illustrative software test value",
+            "verified": False
+        }
+        for key, value in DEFAULT_PARAMETERS.items()
+    ]
+
+    pd.DataFrame(parameter_rows).to_csv(
+        output / "carbon_parameters.csv",
+        index=False
+    )
+
+    integrations = sorted(
+        (ROOT / "runs").glob("habitat_integration_*")
+    )
+
+    blocked_rows = []
+
+    if integrations:
+        latest = integrations[-1]
+
+        for path in sorted(
+            latest.glob("observation_*.json")
+        ):
+            observation = json.loads(
+                path.read_text()
+            )["metrics"]
+
+            blocked_rows.append({
+                "image": observation.get("image"),
+                **estimate_from_observation(observation)
+            })
+
+    pd.DataFrame(blocked_rows).to_csv(
+        output / "field_calibration_status.csv",
+        index=False
+    )
+
+    print("\n--- CARBON ESTIMATION ---")
+
+    for key, value in result.items():
+        if isinstance(value, float):
+            print(f"{key:42s}: {value:.6f}")
+
+    print("\n--- COVERAGE SCENARIOS ---")
+
+    print(pd.DataFrame(scenarios)[[
+        "coverage_percent",
+        "estimated_seagrass_area_m2",
+        "total_carbon_kg_c",
+        "stock_co2_equivalent_kg",
+        "annual_sequestration_kg_c"
+    ]].to_string(index=False))
+
+    receipt = {
+        "completed": True,
+        "mathematical_validation": "PASS",
+        "carbon_pools": 3,
+        "scenario_count": len(scenarios),
+        "uncalibrated_observations_blocked":
+            len(blocked_rows),
+        "parameters_verified": False,
+        "physical_calibration_verified": False,
+        "real_field_carbon_estimated": False,
+        "monte_carlo_completed": False
+    }
+
+    (output / "carbon_receipt.json").write_text(
+        json.dumps(receipt, indent=2)
+    )
+
+    print("\n" + "=" * 65)
+    print("BLUE CARBON ENGINE COMPLETED")
+    print("Mathematical validation: PASS")
+    print("Carbon pools: 3")
+    print("Carbon stock calculation: ENABLED")
+    print("Annual sequestration calculation: ENABLED")
+    print("Estimate status: ILLUSTRATIVE SCENARIO")
+    print("Physical calibration: NOT VERIFIED")
+    print("Output:", output)
+    print("=" * 65)
+
+
+if __name__ == "__main__":
+    main()
+
+======================================================================
+carbon_scenarios.py
+======================================================================
+from pathlib import Path
+from datetime import datetime
+import argparse
+import json
+import math
+
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from blue_carbon_engine import (
+    estimate_carbon,
+    DEFAULT_PARAMETERS,
+    CO2_FACTOR
+)
+
+ROOT = Path(__file__).resolve().parent
+
+
+def fraction(value, name):
+    if not math.isfinite(value) or not 0 <= value <= 1:
+        raise ValueError(f"Invalid fraction: {name}")
+    return value
+
+
+def degradation(stock, loss, release):
+    loss = fraction(loss, "habitat loss")
+    release = fraction(release, "carbon release")
+
+    area = stock["estimated_seagrass_area_m2"]
+    total = stock["total_carbon_kg_c"]
+    annual = stock["annual_sequestration_kg_c"]
+
+    affected = total * loss
+    emitted = affected * release
+
+    return {
+        "habitat_loss_percent": loss * 100,
+        "carbon_release_fraction": release,
+
+        "lost_habitat_m2": area * loss,
+        "remaining_habitat_m2": area * (1 - loss),
+
+        "aboveground_carbon_at_risk_kg":
+            stock["aboveground_carbon_kg_c"] * loss,
+
+        "belowground_carbon_at_risk_kg":
+            stock["belowground_carbon_kg_c"] * loss,
+
+        "sediment_carbon_at_risk_kg":
+            stock["sediment_carbon_kg_c"] * loss,
+
+        "carbon_stock_at_risk_kg_c": affected,
+        "unaffected_carbon_stock_kg_c": total - affected,
+        "affected_carbon_not_released_kg_c": affected - emitted,
+
+        "potential_released_carbon_kg_c": emitted,
+        "potential_emissions_kg_co2e": emitted * CO2_FACTOR,
+
+        "lost_annual_sequestration_kg_c": annual * loss,
+        "lost_annual_sequestration_kg_co2e":
+            annual * loss * CO2_FACTOR,
+
+        "remaining_annual_sequestration_kg_c":
+            annual * (1 - loss),
+
+        "estimate_status": "illustrative_scenario"
+    }
+
+
+def conservation(stock, bau_loss, effectiveness, release):
+    effectiveness = fraction(
+        effectiveness, "conservation effectiveness"
+    )
+
+    protected_loss = bau_loss * (1 - effectiveness)
+
+    bau = degradation(stock, bau_loss, release)
+    protected = degradation(stock, protected_loss, release)
+
+    avoided_emissions = (
+        bau["potential_emissions_kg_co2e"]
+        - protected["potential_emissions_kg_co2e"]
+    )
+
+    preserved_annual = (
+        bau["lost_annual_sequestration_kg_co2e"]
+        - protected["lost_annual_sequestration_kg_co2e"]
+    )
+
+    return {
+        "bau_habitat_loss_percent": bau_loss * 100,
+        "conservation_effectiveness_percent": effectiveness * 100,
+        "conservation_habitat_loss_percent": protected_loss * 100,
+
+        "avoided_habitat_loss_m2":
+            bau["lost_habitat_m2"]
+            - protected["lost_habitat_m2"],
+
+        "carbon_stock_protected_kg_c":
+            bau["carbon_stock_at_risk_kg_c"]
+            - protected["carbon_stock_at_risk_kg_c"],
+
+        "bau_potential_emissions_kg_co2e":
+            bau["potential_emissions_kg_co2e"],
+
+        "conservation_potential_emissions_kg_co2e":
+            protected["potential_emissions_kg_co2e"],
+
+        "potential_avoided_emissions_kg_co2e":
+            avoided_emissions,
+
+        "preserved_annual_sequestration_kg_co2e":
+            preserved_annual,
+
+        "potential_emission_reduction_percent":
+            avoided_emissions
+            / bau["potential_emissions_kg_co2e"] * 100
+            if bau["potential_emissions_kg_co2e"] else None,
+
+        "conservation_effectiveness_verified": False,
+        "causal_impact_verified": False,
+        "estimate_status": "illustrative_scenario"
+    }
+
+
+def self_test():
+    stock = estimate_carbon(100, 50)
+
+    zero = degradation(stock, 0, .5)
+    full = degradation(stock, 1, 1)
+    no_release = degradation(stock, 1, 0)
+
+    assert zero["potential_emissions_kg_co2e"] == 0
+
+    assert math.isclose(
+        full["potential_emissions_kg_co2e"],
+        stock["stock_co2_equivalent_kg"]
+    )
+
+    assert no_release["potential_emissions_kg_co2e"] == 0
+
+    d = degradation(stock, .3, .5)
+
+    assert math.isclose(d["lost_habitat_m2"], 15)
+    assert math.isclose(d["carbon_stock_at_risk_kg_c"], 47.625)
+
+    assert math.isclose(
+        d["potential_emissions_kg_co2e"], 87.3125
+    )
+
+    assert math.isclose(
+        d["unaffected_carbon_stock_kg_c"]
+        + d["affected_carbon_not_released_kg_c"]
+        + d["potential_released_carbon_kg_c"],
+        stock["total_carbon_kg_c"]
+    )
+
+    none = conservation(stock, .3, 0, .5)
+    half = conservation(stock, .3, .5, .5)
+    complete = conservation(stock, .3, 1, .5)
+
+    assert none["potential_avoided_emissions_kg_co2e"] == 0
+
+    assert math.isclose(
+        half["potential_avoided_emissions_kg_co2e"],
+        43.65625
+    )
+
+    assert math.isclose(
+        complete["potential_avoided_emissions_kg_co2e"],
+        d["potential_emissions_kg_co2e"]
+    )
+
+    for invalid in [-.1, 1.1, float("nan")]:
+        try:
+            degradation(stock, invalid, .5)
+        except ValueError:
+            continue
+        raise AssertionError("Invalid fraction accepted")
+
+    print("Zero-loss test: PASS")
+    print("Complete-loss test: PASS")
+    print("Zero-release test: PASS")
+    print("Carbon mass balance: PASS")
+    print("Conservation comparison: PASS")
+    print("Invalid input rejection: PASS")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--area", type=float, default=100)
+    parser.add_argument("--coverage", type=float, default=50)
+    parser.add_argument("--loss", type=float, default=.30)
+    parser.add_argument("--release", type=float, default=.50)
+    parser.add_argument("--effectiveness", type=float, default=.50)
+
+    args = parser.parse_args()
+
+    print("=" * 65)
+    print("OCEAN-NET — ENVIRONMENTAL SCENARIO ENGINE")
+    print("=" * 65)
+
+    self_test()
+
+    stock = estimate_carbon(args.area, args.coverage)
+
+    selected_loss = degradation(
+        stock, args.loss, args.release
+    )
+
+    selected_conservation = conservation(
+        stock, args.loss,
+        args.effectiveness, args.release
+    )
+
+    output = ROOT / "runs" / (
+        "carbon_scenarios_"
+        + datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    )
+
+    output.mkdir(parents=True)
+
+    loss_rows = [
+        degradation(stock, loss, args.release)
+        for loss in [0, .10, .25, .50, .75, 1]
+    ]
+
+    conservation_rows = [
+        conservation(stock, args.loss, e, args.release)
+        for e in [0, .25, .50, .75, 1]
+    ]
+
+    sensitivity_rows = [
+        degradation(stock, loss, release)
+        for loss in [0, .10, .25, .50, .75, 1]
+        for release in [0, .25, .50, .75, 1]
+    ]
+
+    losses = pd.DataFrame(loss_rows)
+    benefits = pd.DataFrame(conservation_rows)
+
+    losses.to_csv(
+        output / "degradation_scenarios.csv", index=False
+    )
+
+    benefits.to_csv(
+        output / "conservation_scenarios.csv", index=False
+    )
+
+    pd.DataFrame(sensitivity_rows).to_csv(
+        output / "release_fraction_sensitivity.csv",
+        index=False
+    )
+
+    result = {
+        "baseline_carbon_stock": stock,
+        "selected_degradation": selected_loss,
+        "selected_conservation": selected_conservation,
+        "assumptions": {
+            "habitat_loss_fraction": args.loss,
+            "release_fraction": args.release,
+            "conservation_effectiveness": args.effectiveness,
+            "parameters": DEFAULT_PARAMETERS,
+            "parameter_sources_verified": False,
+            "uniform_carbon_density_assumed": True,
+            "release_timescale_specified": False,
+            "annual_rate_constant_assumed": True,
+            "net_ecosystem_ghg_balance_estimated": False,
+            "conservation_costs_included": False
+        },
+        "real_field_carbon_estimated": False,
+        "verified_carbon_credits": False
+    }
+
+    (output / "environmental_scenarios.json").write_text(
+        json.dumps(result, indent=2, allow_nan=False)
+    )
+
+    # Degradation chart
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.plot(
+        losses["habitat_loss_percent"],
+        losses["potential_emissions_kg_co2e"],
+        marker="o", label="Potential emissions"
+    )
+
+    ax.set_xlabel("Habitat loss (%)")
+    ax.set_ylabel("Potential emissions (kg CO2e)")
+    ax.set_title("Illustrative habitat degradation scenario")
+    ax.grid(alpha=.25)
+    ax.legend()
+
+    fig.tight_layout()
+    fig.savefig(output / "degradation_impact.png", dpi=180)
+    plt.close(fig)
+
+    # Conservation chart
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.plot(
+        benefits["conservation_effectiveness_percent"],
+        benefits["potential_avoided_emissions_kg_co2e"],
+        marker="o"
+    )
+
+    ax.set_xlabel("Assumed conservation effectiveness (%)")
+    ax.set_ylabel("Potential avoided emissions (kg CO2e)")
+    ax.set_title("Illustrative conservation impact")
+    ax.grid(alpha=.25)
+
+    fig.tight_layout()
+    fig.savefig(output / "conservation_impact.png", dpi=180)
+    plt.close(fig)
+
+    # Release sensitivity heatmap
+    matrix = pd.DataFrame(sensitivity_rows).pivot(
+        index="carbon_release_fraction",
+        columns="habitat_loss_percent",
+        values="potential_emissions_kg_co2e"
+    )
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    heat = ax.imshow(matrix.values, aspect="auto")
+
+    ax.set_xticks(
+        range(len(matrix.columns)),
+        [f"{x:g}%" for x in matrix.columns]
+    )
+
+    ax.set_yticks(
+        range(len(matrix.index)),
+        [f"{x*100:g}%" for x in matrix.index]
+    )
+
+    for i in range(len(matrix.index)):
+        for j in range(len(matrix.columns)):
+            ax.text(
+                j, i, f"{matrix.iloc[i, j]:.1f}",
+                ha="center", va="center",
+                color="white" if matrix.iloc[i, j]
+                < matrix.values.max() * .5 else "black"
+            )
+
+    ax.set_xlabel("Habitat loss")
+    ax.set_ylabel("Carbon release fraction")
+    ax.set_title("Potential emissions sensitivity")
+
+    fig.colorbar(heat, ax=ax, label="kg CO2e")
+
+    fig.tight_layout()
+    fig.savefig(output / "release_sensitivity.png", dpi=180)
+    plt.close(fig)
+
+    print("\n--- SELECTED DEGRADATION SCENARIO ---")
+    print(json.dumps(selected_loss, indent=2))
+
+    print("\n--- SELECTED CONSERVATION SCENARIO ---")
+    print(json.dumps(selected_conservation, indent=2))
+
+    print("\n--- DEGRADATION COMPARISON ---")
+    print(losses[[
+        "habitat_loss_percent",
+        "lost_habitat_m2",
+        "carbon_stock_at_risk_kg_c",
+        "potential_emissions_kg_co2e"
+    ]].to_string(index=False))
+
+    print("\n--- CONSERVATION COMPARISON ---")
+    print(benefits[[
+        "conservation_effectiveness_percent",
+        "avoided_habitat_loss_m2",
+        "potential_avoided_emissions_kg_co2e",
+        "preserved_annual_sequestration_kg_co2e"
+    ]].to_string(index=False))
+
+    receipt = {
+        "completed": True,
+        "mathematical_validation": "PASS",
+        "degradation_scenarios": len(loss_rows),
+        "conservation_scenarios": len(conservation_rows),
+        "sensitivity_scenarios": len(sensitivity_rows),
+        "carbon_mass_balance": "PASS",
+        "empirical_conservation_impact_verified": False,
+        "real_field_carbon_estimated": False,
+        "monte_carlo_completed": False
+    }
+
+    (output / "scenario_receipt.json").write_text(
+        json.dumps(receipt, indent=2)
+    )
+
+    print("\n" + "=" * 65)
+    print("ENVIRONMENTAL SCENARIO ENGINE COMPLETED")
+    print("Carbon loss modelling: PASS")
+    print("Conservation impact modelling: PASS")
+    print("Release sensitivity analysis: PASS")
+    print("Estimate status: ILLUSTRATIVE SCENARIO")
+    print("Output:", output)
+    print("=" * 65)
+
+
+if __name__ == "__main__":
+    main()
+
+======================================================================
+uncertainty_engine.py
+======================================================================
+from pathlib import Path
+from datetime import datetime
+import argparse
+import json
+
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from blue_carbon_engine import estimate_carbon, CO2_FACTOR
+from carbon_scenarios import degradation, conservation
+
+ROOT = Path(__file__).resolve().parent
+
+RANGES = {
+    "survey_area_m2": (90, 100, 110),
+    "coverage_percent": (25, 50, 75),
+    "aboveground_biomass_kg_m2": (.08, .15, .25),
+    "belowground_biomass_kg_m2": (.20, .35, .60),
+    "aboveground_carbon_fraction": (.25, .35, .45),
+    "belowground_carbon_fraction": (.25, .35, .45),
+    "sediment_depth_m": (.20, .30, .40),
+    "sediment_dry_bulk_density_kg_m3": (800, 1000, 1300),
+    "sediment_organic_carbon_fraction": (.005, .01, .02),
+    "annual_sequestration_kg_c_m2": (.03, .08, .15),
+    "habitat_loss_fraction": (.15, .30, .45),
+    "carbon_release_fraction": (.25, .50, .75),
+    "conservation_effectiveness": (.25, .50, .75)
+}
+
+
+def simulate(n=10000, seed=42):
+    if n < 100:
+        raise ValueError("Use at least 100 simulations")
+
+    rng = np.random.default_rng(seed)
+
+    x = pd.DataFrame({
+        name: rng.triangular(low, mode, high, n)
+        for name, (low, mode, high) in RANGES.items()
+    })
+
+    a = x.survey_area_m2 * x.coverage_percent / 100
+
+    ag = (
+        a * x.aboveground_biomass_kg_m2
+        * x.aboveground_carbon_fraction
+    )
+
+    bg = (
+        a * x.belowground_biomass_kg_m2
+        * x.belowground_carbon_fraction
+    )
+
+    sediment = (
+        a * x.sediment_depth_m
+        * x.sediment_dry_bulk_density_kg_m3
+        * x.sediment_organic_carbon_fraction
+    )
+
+    stock = ag + bg + sediment
+
+    annual = a * x.annual_sequestration_kg_c_m2
+
+    loss = x.habitat_loss_fraction
+    release = x.carbon_release_fraction
+    effect = x.conservation_effectiveness
+
+    risk = stock * loss
+    emissions = risk * release * CO2_FACTOR
+    protected_emissions = emissions * (1 - effect)
+
+    y = pd.DataFrame({
+        "habitat_area_m2": a,
+        "aboveground_carbon_kg_c": ag,
+        "belowground_carbon_kg_c": bg,
+        "sediment_carbon_kg_c": sediment,
+        "total_carbon_kg_c": stock,
+        "stock_co2_equivalent_kg": stock * CO2_FACTOR,
+        "annual_sequestration_kg_c": annual,
+        "annual_sequestration_kg_co2e": annual * CO2_FACTOR,
+        "lost_habitat_m2": a * loss,
+        "carbon_at_risk_kg_c": risk,
+        "bau_emissions_kg_co2e": emissions,
+        "conservation_emissions_kg_co2e": protected_emissions,
+        "avoided_emissions_kg_co2e": emissions - protected_emissions,
+        "protected_carbon_kg_c": risk * effect,
+        "preserved_habitat_m2": a * loss * effect,
+        "preserved_annual_sequestration_kg_co2e":
+            annual * loss * effect * CO2_FACTOR
+    })
+
+    assert np.isfinite(y.to_numpy()).all()
+    assert (y >= 0).all().all()
+
+    assert np.allclose(
+        y.total_carbon_kg_c,
+        y.aboveground_carbon_kg_c
+        + y.belowground_carbon_kg_c
+        + y.sediment_carbon_kg_c
+    )
+
+    assert np.allclose(
+        y.bau_emissions_kg_co2e,
+        y.conservation_emissions_kg_co2e
+        + y.avoided_emissions_kg_co2e
+    )
+
+    assert (a <= x.survey_area_m2).all()
+    assert (risk <= stock).all()
+
+    return x, y
+
+
+def summarize(y):
+    rows = []
+
+    for name in y.columns:
+        v = y[name].to_numpy()
+
+        rows.append({
+            "metric": name,
+            "mean": float(v.mean()),
+            "median": float(np.median(v)),
+            "std": float(v.std(ddof=1)),
+            "minimum": float(v.min()),
+            "p2_5": float(np.percentile(v, 2.5)),
+            "p25": float(np.percentile(v, 25)),
+            "p75": float(np.percentile(v, 75)),
+            "p97_5": float(np.percentile(v, 97.5)),
+            "maximum": float(v.max()),
+            "coefficient_of_variation_percent":
+                float(v.std(ddof=1) / v.mean() * 100)
+                if v.mean() else None
+        })
+
+    return pd.DataFrame(rows)
+
+
+def self_test():
+    x, y = simulate(100, 42)
+    x2, y2 = simulate(100, 42)
+
+    assert x.equals(x2)
+    assert y.equals(y2)
+
+    # Compare vectorized calculations with original engines.
+    for i in range(10):
+        row = x.iloc[i].to_dict()
+
+        stock = estimate_carbon(
+            row["survey_area_m2"],
+            row["coverage_percent"],
+            row
+        )
+
+        d = degradation(
+            stock,
+            row["habitat_loss_fraction"],
+            row["carbon_release_fraction"]
+        )
+
+        c = conservation(
+            stock,
+            row["habitat_loss_fraction"],
+            row["conservation_effectiveness"],
+            row["carbon_release_fraction"]
+        )
+
+        assert np.isclose(
+            stock["total_carbon_kg_c"],
+            y.iloc[i]["total_carbon_kg_c"]
+        )
+
+        assert np.isclose(
+            d["potential_emissions_kg_co2e"],
+            y.iloc[i]["bau_emissions_kg_co2e"]
+        )
+
+        assert np.isclose(
+            c["potential_avoided_emissions_kg_co2e"],
+            y.iloc[i]["avoided_emissions_kg_co2e"]
+        )
+
+    print("Random seed reproducibility: PASS")
+    print("Carbon mass balance: PASS")
+    print("Original engine consistency: PASS")
+    print("Physical input bounds: PASS")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--simulations", type=int, default=10000)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    print("=" * 65)
+    print("OCEAN-NET — MONTE CARLO UNCERTAINTY ENGINE")
+    print("=" * 65)
+
+    self_test()
+
+    x, y = simulate(args.simulations, args.seed)
+    summary = summarize(y)
+
+    output = ROOT / "runs" / (
+        "uncertainty_" + datetime.now().strftime(
+            "%Y%m%d_%H%M%S_%f"
+        )
+    )
+    output.mkdir(parents=True)
+
+    pd.concat([x, y], axis=1).to_csv(
+        output / "monte_carlo_samples.csv", index=False
+    )
+
+    summary.to_csv(
+        output / "uncertainty_summary.csv", index=False
+    )
+
+    pd.DataFrame([
+        {
+            "parameter": name,
+            "minimum": low,
+            "mode": mode,
+            "maximum": high,
+            "distribution": "triangular",
+            "source": "illustrative_assumption",
+            "empirically_verified": False
+        }
+        for name, (low, mode, high) in RANGES.items()
+    ]).to_csv(
+        output / "parameter_distributions.csv", index=False
+    )
+
+    # Spearman rank sensitivity analysis.
+    targets = [
+        "total_carbon_kg_c",
+        "annual_sequestration_kg_co2e",
+        "bau_emissions_kg_co2e",
+        "avoided_emissions_kg_co2e"
+    ]
+
+    correlations = pd.concat(
+        [x, y[targets]], axis=1
+    ).corr(method="spearman").loc[x.columns, targets]
+
+    correlations.to_csv(
+        output / "spearman_sensitivity.csv"
+    )
+
+    # Nested-sample convergence diagnostics.
+    convergence = []
+
+    sizes = sorted(set(
+        n for n in [100, 500, 1000, 2500, 5000,
+                    10000, args.simulations]
+        if n <= args.simulations
+    ))
+
+    for n in sizes:
+        for metric in targets:
+            v = y[metric].iloc[:n]
+
+            convergence.append({
+                "simulations": n,
+                "metric": metric,
+                "mean": float(v.mean()),
+                "p2_5": float(v.quantile(.025)),
+                "p97_5": float(v.quantile(.975)),
+                "monte_carlo_mean_se":
+                    float(v.std(ddof=1) / np.sqrt(n))
+            })
+
+    pd.DataFrame(convergence).to_csv(
+        output / "convergence_analysis.csv", index=False
+    )
+
+    # Independent random-seed numerical stability check.
+    _, repeat = simulate(
+        args.simulations, args.seed + 1
+    )
+
+    stability = []
+
+    for metric in targets:
+        m1 = y[metric].mean()
+        m2 = repeat[metric].mean()
+
+        stability.append({
+            "metric": metric,
+            "primary_mean": float(m1),
+            "repeat_mean": float(m2),
+            "absolute_mean_difference": float(abs(m1 - m2)),
+            "relative_mean_difference_percent":
+                float(abs(m1 - m2) / m1 * 100)
+                if m1 else None
+        })
+
+    pd.DataFrame(stability).to_csv(
+        output / "seed_stability.csv", index=False
+    )
+
+    # Output distributions.
+    for metric in targets:
+        v = y[metric]
+        low, high = v.quantile([.025, .975])
+
+        fig, ax = plt.subplots(figsize=(8, 5))
+
+        ax.hist(v, bins=50, alpha=.8)
+        ax.axvline(v.median(), linestyle="--", label="Median")
+        ax.axvspan(low, high, alpha=.15, label="Central 95% interval")
+        ax.set_xlabel(metric.replace("_", " "))
+        ax.set_ylabel("Simulation frequency")
+        ax.set_title("Illustrative Monte Carlo distribution")
+        ax.legend()
+
+        fig.tight_layout()
+        fig.savefig(output / f"{metric}.png", dpi=180)
+        plt.close(fig)
+
+        # Ranked sensitivity plot.
+        values = correlations[metric]
+        values = values.loc[values.abs().sort_values().index]
+
+        fig, ax = plt.subplots(figsize=(9, 6))
+        ax.barh(values.index, values)
+        ax.set_xlim(-1, 1)
+        ax.set_xlabel("Spearman rank correlation")
+        ax.set_title(f"Sensitivity: {metric}")
+
+        fig.tight_layout()
+        fig.savefig(
+            output / f"sensitivity_{metric}.png", dpi=180
+        )
+        plt.close(fig)
+
+    print("\n--- UNCERTAINTY SUMMARY ---")
+    print(summary[[
+        "metric", "mean", "median", "p2_5", "p97_5"
+    ]].to_string(index=False))
+
+    print("\n--- TOP UNCERTAINTY DRIVERS ---")
+
+    for metric in targets:
+        s = correlations[metric]
+        top = s.loc[s.abs().nlargest(3).index]
+
+        print("\n", metric)
+        print(top.to_string())
+
+    print("\n--- RANDOM SEED STABILITY ---")
+    print(pd.DataFrame(stability).to_string(index=False))
+
+    receipt = {
+        "completed": True,
+        "primary_simulations": args.simulations,
+        "repeat_simulations": args.simulations,
+        "seed": args.seed,
+        "uncertain_parameters": len(RANGES),
+        "output_metrics": len(y.columns),
+        "distribution": "triangular",
+        "independent_inputs_assumed": True,
+        "interval": "central_95_percent_simulated_interval",
+        "parameter_sources_verified": False,
+        "field_calibration_verified": False,
+        "ai_prediction_error_calibrated": False,
+        "systematic_model_bias_corrected": False,
+        "empirical_confidence_interval": False,
+        "real_field_carbon_estimated": False,
+        "engine_consistency": "PASS",
+        "mass_balance": "PASS"
+    }
+
+    (output / "uncertainty_receipt.json").write_text(
+        json.dumps(receipt, indent=2)
+    )
+
+    print("\n" + "=" * 65)
+    print("MONTE CARLO UNCERTAINTY ENGINE COMPLETED")
+    print("Primary simulations:", args.simulations)
+    print("Repeat simulations:", args.simulations)
+    print("Uncertain parameters:", len(RANGES))
+    print("Output metrics:", len(y.columns))
+    print("Sensitivity analysis: COMPLETED")
+    print("Convergence analysis: COMPLETED")
+    print("Seed stability analysis: COMPLETED")
+    print("Estimate status: ILLUSTRATIVE SCENARIO")
+    print("Output:", output)
+    print("=" * 65)
+
+
+if __name__ == "__main__":
+    main()
+
+======================================================================
+footprint_engine.py
+======================================================================
+from pathlib import Path
+from datetime import datetime
+import argparse
+import json
+import math
+
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from blue_carbon_engine import estimate_carbon
+from carbon_scenarios import conservation
+
+ROOT = Path(__file__).resolve().parent
+
+# Illustrative engineering assumptions, not measured hardware power.
+DEFAULT = {
+    "mission_hours": 1.0,
+    "propulsion_w": 120.0,
+    "camera_w": 5.0,
+    "lighting_w": 20.0,
+    "electronics_w": 15.0,
+    "computer_w": 35.0,
+    "processing_hours": 1.0,
+    "charging_efficiency": 0.85,
+    "grid_kg_co2e_kwh": 0.8,
+    "training_hours": 10.0,
+    "training_power_w": 40.0,
+    "allocated_missions": 100
+}
+
+
+def estimate_footprint(parameters=None):
+    p = dict(DEFAULT if parameters is None else parameters)
+
+    for key in DEFAULT:
+        if key not in p:
+            raise ValueError(f"Missing parameter: {key}")
+
+        if not math.isfinite(p[key]) or p[key] < 0:
+            raise ValueError(f"Invalid parameter: {key}")
+
+    if not 0 < p["charging_efficiency"] <= 1:
+        raise ValueError("Invalid charging efficiency")
+
+    if p["allocated_missions"] < 1:
+        raise ValueError("Allocated missions must be >= 1")
+
+    h = p["mission_hours"]
+
+    components = {
+        "propulsion_kwh": p["propulsion_w"] * h / 1000,
+        "camera_kwh": p["camera_w"] * h / 1000,
+        "lighting_kwh": p["lighting_w"] * h / 1000,
+        "electronics_kwh": p["electronics_w"] * h / 1000
+    }
+
+    rov_energy = sum(components.values())
+    charging_energy = rov_energy / p["charging_efficiency"]
+
+    computing_energy = (
+        p["computer_w"] * p["processing_hours"] / 1000
+    )
+
+    training_energy = (
+        p["training_power_w"] * p["training_hours"] / 1000
+    )
+
+    allocated_training = (
+        training_energy / p["allocated_missions"]
+    )
+
+    operational_energy = charging_energy + computing_energy
+    total_energy = operational_energy + allocated_training
+
+    ef = p["grid_kg_co2e_kwh"]
+
+    return {
+        **components,
+        "rov_battery_energy_kwh": rov_energy,
+        "rov_charging_energy_kwh": charging_energy,
+        "charging_loss_kwh": charging_energy - rov_energy,
+        "ai_computing_energy_kwh": computing_energy,
+        "total_training_energy_kwh": training_energy,
+        "allocated_training_energy_kwh": allocated_training,
+        "operational_energy_kwh": operational_energy,
+        "total_allocated_energy_kwh": total_energy,
+        "rov_emissions_kg_co2e": charging_energy * ef,
+        "computing_emissions_kg_co2e": computing_energy * ef,
+        "training_emissions_kg_co2e": training_energy * ef,
+        "allocated_training_emissions_kg_co2e":
+            allocated_training * ef,
+        "operational_emissions_kg_co2e":
+            operational_energy * ef,
+        "total_allocated_emissions_kg_co2e":
+            total_energy * ef,
+        "parameters": p,
+        "estimate_status": "illustrative_scenario",
+        "hardware_power_measured": False,
+        "grid_factor_verified": False,
+        "full_lifecycle_assessment": False
+    }
+
+
+def compare_benefits(footprint, avoided_emissions):
+    if not math.isfinite(avoided_emissions) or avoided_emissions < 0:
+        raise ValueError("Invalid avoided emissions")
+
+    emissions = footprint["total_allocated_emissions_kg_co2e"]
+
+    return {
+        "assumed_avoided_emissions_kg_co2e": avoided_emissions,
+        "allocated_system_emissions_kg_co2e": emissions,
+        "conditional_difference_kg_co2e":
+            avoided_emissions - emissions,
+        "conditional_benefit_footprint_ratio":
+            avoided_emissions / emissions if emissions else None,
+        "break_even_avoided_emissions_kg_co2e": emissions,
+        "conservation_impact_verified": False,
+        "net_climate_benefit_verified": False,
+        "estimate_status": "illustrative_comparison"
+    }
+
+
+def self_test():
+    r = estimate_footprint()
+
+    assert math.isclose(r["rov_battery_energy_kwh"], .16)
+    assert math.isclose(r["ai_computing_energy_kwh"], .035)
+    assert math.isclose(r["total_training_energy_kwh"], .4)
+    assert math.isclose(r["allocated_training_energy_kwh"], .004)
+
+    assert math.isclose(
+        r["total_allocated_energy_kwh"],
+        .16 / .85 + .035 + .004
+    )
+
+    assert math.isclose(
+        r["total_allocated_emissions_kg_co2e"],
+        r["total_allocated_energy_kwh"] * .8
+    )
+
+    perfect = estimate_footprint({
+        **DEFAULT, "charging_efficiency": 1
+    })
+
+    assert perfect["charging_loss_kwh"] == 0
+
+    zero = estimate_footprint({
+        **DEFAULT, "grid_kg_co2e_kwh": 0
+    })
+
+    assert zero["total_allocated_emissions_kg_co2e"] == 0
+
+    comparison = compare_benefits(r, 0)
+    assert comparison["conditional_difference_kg_co2e"] <= 0
+
+    for efficiency in [0, -1, 1.1]:
+        try:
+            estimate_footprint({
+                **DEFAULT,
+                "charging_efficiency": efficiency
+            })
+        except ValueError:
+            continue
+
+        raise AssertionError("Invalid efficiency accepted")
+
+    print("Energy calculation: PASS")
+    print("Charging efficiency: PASS")
+    print("Training allocation: PASS")
+    print("Carbon conversion: PASS")
+    print("Conditional comparison: PASS")
+    print("Invalid input rejection: PASS")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mission-hours", type=float, default=1)
+    parser.add_argument("--processing-hours", type=float, default=1)
+    parser.add_argument("--grid-factor", type=float, default=.8)
+    args = parser.parse_args()
+
+    print("=" * 65)
+    print("OCEAN-NET — ENVIRONMENTAL FOOTPRINT ENGINE")
+    print("=" * 65)
+
+    self_test()
+
+    p = {
+        **DEFAULT,
+        "mission_hours": args.mission_hours,
+        "processing_hours": args.processing_hours,
+        "grid_kg_co2e_kwh": args.grid_factor
+    }
+
+    result = estimate_footprint(p)
+
+    stock = estimate_carbon(100, 50)
+    scenario = conservation(stock, .30, .50, .50)
+
+    comparison = compare_benefits(
+        result,
+        scenario["potential_avoided_emissions_kg_co2e"]
+    )
+
+    output = ROOT / "runs" / (
+        "footprint_" + datetime.now().strftime(
+            "%Y%m%d_%H%M%S_%f"
+        )
+    )
+
+    output.mkdir(parents=True)
+
+    rows = []
+
+    for hours in [.5, 1, 2, 4, 8]:
+        for grid in [.2, .4, .6, .8, 1.0]:
+            r = estimate_footprint({
+                **p,
+                "mission_hours": hours,
+                "processing_hours": hours,
+                "grid_kg_co2e_kwh": grid
+            })
+
+            rows.append({
+                "mission_hours": hours,
+                "grid_factor": grid,
+                "energy_kwh": r["total_allocated_energy_kwh"],
+                "emissions_kg_co2e":
+                    r["total_allocated_emissions_kg_co2e"]
+            })
+
+    sensitivity = pd.DataFrame(rows)
+
+    sensitivity.to_csv(
+        output / "footprint_sensitivity.csv", index=False
+    )
+
+    pd.DataFrame([
+        {
+            "parameter": key,
+            "value": value,
+            "source": "Illustrative engineering assumption",
+            "verified": False
+        }
+        for key, value in p.items()
+    ]).to_csv(
+        output / "footprint_parameters.csv", index=False
+    )
+
+    components = {
+        "Propulsion": result["propulsion_kwh"],
+        "Camera": result["camera_kwh"],
+        "Lighting": result["lighting_kwh"],
+        "Electronics": result["electronics_kwh"],
+        "Charging loss": result["charging_loss_kwh"],
+        "AI computing": result["ai_computing_energy_kwh"],
+        "Allocated training":
+            result["allocated_training_energy_kwh"]
+    }
+
+    pd.DataFrame([
+        {"component": key, "energy_kwh": value}
+        for key, value in components.items()
+    ]).to_csv(
+        output / "energy_breakdown.csv", index=False
+    )
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.barh(list(components), list(components.values()))
+    ax.set_xlabel("Energy (kWh)")
+    ax.set_title("Illustrative OCEAN-NET energy footprint")
+    fig.tight_layout()
+    fig.savefig(output / "energy_breakdown.png", dpi=180)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    for grid, group in sensitivity.groupby("grid_factor"):
+        ax.plot(
+            group["mission_hours"],
+            group["emissions_kg_co2e"],
+            marker="o",
+            label=f"{grid:g} kg CO2e/kWh"
+        )
+
+    ax.set_xlabel("Mission duration (hours)")
+    ax.set_ylabel("Allocated emissions (kg CO2e)")
+    ax.set_title("Operational footprint sensitivity")
+    ax.legend()
+    ax.grid(alpha=.25)
+    fig.tight_layout()
+    fig.savefig(output / "footprint_sensitivity.png", dpi=180)
+    plt.close(fig)
+
+    (output / "footprint_estimate.json").write_text(
+        json.dumps(result, indent=2, allow_nan=False)
+    )
+
+    (output / "conditional_benefits.json").write_text(
+        json.dumps(comparison, indent=2, allow_nan=False)
+    )
+
+    receipt = {
+        "completed": True,
+        "mathematical_validation": "PASS",
+        "sensitivity_scenarios": len(rows),
+        "hardware_power_measured": False,
+        "electricity_factor_verified": False,
+        "training_energy_measured": False,
+        "embodied_emissions_included": False,
+        "transport_emissions_included": False,
+        "conservation_intervention_emissions_included": False,
+        "full_lifecycle_assessment": False,
+        "net_climate_benefit_verified": False
+    }
+
+    (output / "footprint_receipt.json").write_text(
+        json.dumps(receipt, indent=2)
+    )
+
+    print("\n--- ENERGY AND EMISSIONS ---")
+
+    for key, value in result.items():
+        if isinstance(value, float):
+            print(f"{key:42s}: {value:.6f}")
+
+    print("\n--- CONDITIONAL BENEFIT COMPARISON ---")
+    print(json.dumps(comparison, indent=2))
+
+    print("\n" + "=" * 65)
+    print("ENVIRONMENTAL FOOTPRINT ENGINE COMPLETED")
+    print("Energy calculation: PASS")
+    print("Carbon footprint calculation: PASS")
+    print("Training energy allocation: PASS")
+    print("Sensitivity scenarios:", len(rows))
+    print("Estimate status: ILLUSTRATIVE SCENARIO")
+    print("Measured hardware power: NO")
+    print("Verified net climate benefit: NO")
+    print("Output:", output)
+    print("=" * 65)
+
+
+if __name__ == "__main__":
+    main()
+
+======================================================================
+mission_control.py
+======================================================================
+from pathlib import Path
+from datetime import datetime
+from io import BytesIO
+from xml.sax.saxutils import escape
+import hashlib
+import json
+import math
+import time
+import shutil
+
+import cv2
+import numpy as np
+import pandas as pd
+import streamlit as st
+import plotly.express as px
+
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+)
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+
+from blue_carbon_engine import estimate_carbon
+
+ROOT = Path(__file__).resolve().parent
+RUNS = ROOT / "runs"
+UPLOADS = ROOT / "mission_uploads"
+
+CLASSES = [
+    "branching", "encrusting", "foliose",
+    "massive", "mushroom", "submassive", "tabulate"
+]
+
+
+def clean_json(value):
+    if isinstance(value, dict):
+        return {str(k): clean_json(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [clean_json(v) for v in value]
+    if isinstance(value, np.generic):
+        return clean_json(value.item())
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
+def save_json(path, data):
+    path.write_text(json.dumps(
+        clean_json(data), indent=2, allow_nan=False
+    ))
+
+
+def fmt(value, unit="", digits=2):
+    if value is None:
+        return "Unavailable"
+    return f"{value:,.{digits}f} {unit}".strip()
+
+
+@st.cache_resource
+def load_engine(mode):
+    from habitat_engine import HabitatEngine
+    return HabitatEngine(mode)
+
+
+def new_mission():
+    return {
+        "id": datetime.now().strftime("%Y%m%d_%H%M%S_%f"),
+        "status": "idle",
+        "rows": [],
+        "zones": {},
+        "source": None,
+        "output": None,
+        "error": None,
+        "frame_index": 0,
+        "last_sample": 0.0,
+        "last_result": None
+    }
+
+
+def mission():
+    if "ocn_mission" not in st.session_state:
+        st.session_state.ocn_mission = new_mission()
+    return st.session_state.ocn_mission
+
+
+def zone_statistics(zones):
+    totals = {
+        "survey_area_m2": 0.0,
+        "habitat_area_m2": 0.0,
+        "aboveground_carbon_kg_c": 0.0,
+        "belowground_carbon_kg_c": 0.0,
+        "sediment_carbon_kg_c": 0.0,
+        "total_carbon_kg_c": 0.0,
+        "stock_co2_equivalent_kg": 0.0,
+        "annual_sequestration_kg_co2e": 0.0
+    }
+
+    records = []
+    included = 0
+
+    for name, z in zones.items():
+        coverage = (
+            z["coverage_sum"] / z["samples"]
+            if z["samples"] else None
+        )
+
+        record = {
+            "zone_id": name,
+            "area_m2": z["area_m2"],
+            "samples": z["samples"],
+            "mean_coverage_percent": coverage,
+            "operator_confirmed_nonoverlap":
+                z["confirmed_nonoverlap"],
+            "included": False
+        }
+
+        if (
+            coverage is not None
+            and z["area_m2"] > 0
+            and z["confirmed_nonoverlap"]
+        ):
+            r = estimate_carbon(z["area_m2"], coverage)
+
+            totals["survey_area_m2"] += z["area_m2"]
+            totals["habitat_area_m2"] += (
+                r["estimated_seagrass_area_m2"]
+            )
+
+            for key in [
+                "aboveground_carbon_kg_c",
+                "belowground_carbon_kg_c",
+                "sediment_carbon_kg_c",
+                "total_carbon_kg_c",
+                "stock_co2_equivalent_kg",
+                "annual_sequestration_kg_co2e"
+            ]:
+                totals[key] += r[key]
+                record[key] = r[key]
+
+            record["included"] = True
+            included += 1
+
+        records.append(record)
+
+    if not included:
+        totals = {key: None for key in totals}
+
+    totals.update({
+        "included_zones": included,
+        "estimate_status": (
+            "illustrative_zone_scenario"
+            if included else "unavailable"
+        ),
+        "physical_calibration_verified": False,
+        "spatial_overlap_verified": False,
+        "field_carbon_verified": False,
+        "aggregation_policy":
+            "equal_weight_frame_coverage_per_operator_zone"
+    })
+
+    return totals, records
+
+
+def update_zone(m, name, area, confirmed, coverage):
+    name = name.strip().upper()
+
+    if not name:
+        return
+
+    if name not in m["zones"]:
+        m["zones"][name] = {
+            "area_m2": float(area),
+            "confirmed_nonoverlap": bool(confirmed),
+            "coverage_sum": 0.0,
+            "samples": 0
+        }
+
+    z = m["zones"][name]
+    z["area_m2"] = float(area)
+    z["confirmed_nonoverlap"] = bool(confirmed)
+    z["coverage_sum"] += float(coverage)
+    z["samples"] += 1
+
+
+def summarize(m):
+    rows = m["rows"]
+    totals, records = zone_statistics(m["zones"])
+
+    result = {
+        "mission_id": m["id"],
+        "source": m["source"],
+        "status": m["status"],
+        "analyzed_frames": len(rows),
+        "error": m["error"],
+        "unique_coral_colonies_verified": False,
+        "field_accuracy_verified": False,
+        "robot_control_enabled": False,
+        "carbon": totals,
+        "zones": records
+    }
+
+    if rows:
+        df = pd.DataFrame(rows)
+
+        result.update({
+            "mean_predicted_coverage_percent":
+                float(df.coverage_percent.mean()),
+            "median_predicted_coverage_percent":
+                float(df.coverage_percent.median()),
+            "total_coral_detection_observations":
+                int(df.coral_count.sum()),
+            "mean_latency_ms":
+                float(df.latency_ms.mean()),
+            "p95_latency_ms":
+                float(df.latency_ms.quantile(.95)),
+            "estimated_inference_fps":
+                float(1000 / df.latency_ms.mean())
+                if df.latency_ms.mean() > 0 else None,
+            "coral_class_counts": {
+                name: int(df["coral_" + name].sum())
+                for name in CLASSES
+            }
+        })
+
+    return result
+
+
+def save_mission(m):
+    if not m["output"]:
+        return
+
+    output = Path(m["output"])
+    output.mkdir(parents=True, exist_ok=True)
+
+    summary = summarize(m)
+
+    pd.DataFrame(m["rows"]).to_csv(
+        output / "mission_observations.csv", index=False
+    )
+
+    pd.DataFrame(summary["zones"]).to_csv(
+        output / "survey_zones.csv", index=False
+    )
+
+    save_json(output / "mission_summary.json", summary)
+    save_json(output / "survey_zones.json", m["zones"])
+
+
+def release_devices():
+    cap = st.session_state.pop("ocn_capture", None)
+    writer = st.session_state.pop("ocn_writer", None)
+
+    if cap is not None:
+        cap.release()
+
+    if writer is not None:
+        writer.release()
+
+
+def stop_mission(status="stopped"):
+    m = mission()
+    release_devices()
+    m["status"] = status
+    save_mission(m)
+
+
+def start_mission(source, label, mode, interval):
+    release_devices()
+
+    m = new_mission()
+    output = RUNS / ("rov_mission_" + m["id"])
+    output.mkdir(parents=True, exist_ok=True)
+
+    m.update({
+        "source": label,
+        "output": str(output),
+        "mode": mode,
+        "interval": float(interval),
+        "live": isinstance(source, int),
+        "started_at": time.monotonic()
+    })
+
+    st.session_state.ocn_mission = m
+    st.session_state.pop("ocn_preview", None)
+
+    cap = cv2.VideoCapture(source)
+
+    if not cap.isOpened():
+        cap.release()
+        m["status"] = "error"
+        m["error"] = "Cannot open selected video source"
+        save_mission(m)
+        return
+
+    fps = float(cap.get(cv2.CAP_PROP_FPS))
+    fps_valid = math.isfinite(fps) and fps > 0
+
+    m["source_fps"] = fps if fps_valid else 30.0
+    m["source_fps_verified"] = fps_valid
+    m["frame_count"] = int(
+        cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+    )
+    m["status"] = "running"
+
+    st.session_state.ocn_capture = cap
+    save_mission(m)
+
+
+def process_frame(zone_name, area, confirmed):
+    m = mission()
+
+    if m["status"] != "running":
+        return
+
+    cap = st.session_state.get("ocn_capture")
+
+    if cap is None:
+        m["error"] = "Capture unavailable"
+        stop_mission("error")
+        return
+
+    try:
+        if m["live"]:
+            if (
+                time.monotonic() - m["last_sample"]
+                < m["interval"]
+            ):
+                return
+        else:
+            stride = max(
+                1, round(m["source_fps"] * m["interval"])
+            )
+
+            if m["frame_index"] > 0:
+                for _ in range(stride - 1):
+                    if not cap.grab():
+                        stop_mission("completed")
+                        return
+                    m["frame_index"] += 1
+
+        ok, frame = cap.read()
+
+        if not ok:
+            stop_mission(
+                "disconnected" if m["live"] else "completed"
+            )
+            return
+
+        frame_id = m["frame_index"]
+        m["frame_index"] += 1
+        m["last_sample"] = time.monotonic()
+
+        timestamp = (
+            time.monotonic() - m["started_at"]
+            if m["live"]
+            else frame_id / m["source_fps"]
+        )
+
+        engine = load_engine(m["mode"])
+
+        r, predictions, mask = engine.analyze(frame)
+
+        from habitat_engine import visualize
+
+        preview = visualize(frame, r, predictions, mask)
+
+        coverage = float(r["seagrass_coverage_percent"])
+
+        update_zone(
+            m, zone_name, area, confirmed, coverage
+        )
+
+        row = {
+            "frame": frame_id,
+            "timestamp_seconds": timestamp,
+            "zone_id": zone_name.strip().upper(),
+            "coverage_percent": coverage,
+            "coral_count": int(r["coral_detection_count"]),
+            "latency_ms": float(r["combined_analysis_ms"]),
+            "morphology_richness":
+                r.get("detected_morphology_richness"),
+            "morphology_shannon_index":
+                r.get("morphology_shannon_index"),
+            "roi_policy": r.get("roi_policy"),
+            "carbon_field_verified": False
+        }
+
+        for name in CLASSES:
+            row["coral_" + name] = int(
+                r["coral_class_counts"].get(name, 0)
+            )
+
+        for key, value in r.get("image_quality", {}).items():
+            if isinstance(value, (int, float, bool)):
+                row["quality_" + key] = value
+
+        m["rows"].append(clean_json(row))
+        m["last_result"] = clean_json(r)
+
+        st.session_state.ocn_preview = preview
+
+        writer = st.session_state.get("ocn_writer")
+
+        if writer is None:
+            h, w = preview.shape[:2]
+            w -= w % 2
+            h -= h % 2
+
+            writer = cv2.VideoWriter(
+                str(Path(m["output"]) / "annotated_video.mp4"),
+                cv2.VideoWriter_fourcc(*"mp4v"),
+                max(.1, 1 / m["interval"]),
+                (w, h)
+            )
+
+            if not writer.isOpened():
+                writer.release()
+                raise RuntimeError("Video export unavailable")
+
+            st.session_state.ocn_writer = writer
+            m["output_size"] = (w, h)
+
+        writer.write(cv2.resize(
+            preview, m["output_size"]
+        ))
+
+        if len(m["rows"]) % 10 == 0:
+            save_mission(m)
+
+    except Exception as exc:
+        m["error"] = str(exc)
+        stop_mission("error")
+
+
+def mission_pdf(summary):
+    buffer = BytesIO()
+    styles = getSampleStyleSheet()
+
+    story = [
+        Paragraph("OCEAN-NET", styles["Title"]),
+        Paragraph(
+            "Marine Habitat Mission Report",
+            styles["Heading2"]
+        ),
+        Paragraph(
+            "Experimental AI observations and illustrative "
+            "carbon scenarios. Physical calibration, field "
+            "accuracy and spatial independence are unverified.",
+            styles["BodyText"]
+        ),
+        Spacer(1, 15)
+    ]
+
+    sections = {
+        "Mission statistics": {
+            k: v for k, v in summary.items()
+            if not isinstance(v, (dict, list))
+        },
+        "Carbon intelligence": summary.get("carbon", {}),
+        "Coral morphology":
+            summary.get("coral_class_counts", {})
+    }
+
+    for zone in summary.get("zones", []):
+        sections["Survey zone " + zone["zone_id"]] = zone
+
+    for name, data in sections.items():
+        story.append(Paragraph(
+            escape(name), styles["Heading2"]
+        ))
+
+        rows = [["Indicator", "Value"]]
+
+        for key, value in data.items():
+            if isinstance(value, float):
+                value = f"{value:,.4f}"
+
+            rows.append([
+                Paragraph(
+                    escape(key.replace("_", " ")),
+                    styles["BodyText"]
+                ),
+                Paragraph(
+                    escape(str(value)),
+                    styles["BodyText"]
+                )
+            ])
+
+        table = Table(
+            rows, colWidths=[285, 190], repeatRows=1
+        )
+
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0),
+             colors.HexColor("#12384a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+             [colors.whitesmoke, colors.white]),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("GRID", (0, 0), (-1, -1), .25, colors.lightgrey)
+        ]))
+
+        story.extend([table, Spacer(1, 12)])
+
+    SimpleDocTemplate(
+        buffer, pagesize=A4,
+        leftMargin=45, rightMargin=45
+    ).build(story)
+
+    return buffer.getvalue()
+
+
+def export_panel(summary, output, key):
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+
+    st.subheader("Mission Export Center")
+
+    pdf_path = output / "mission_report.pdf"
+
+    pdf_data = mission_pdf(summary)
+
+    if hasattr(pdf_data, "getvalue"):
+        pdf_data = pdf_data.getvalue()
+
+    if not pdf_data.startswith(b"%PDF"):
+        st.error("Invalid PDF report.")
+        return
+
+    pdf_path.write_bytes(pdf_data)
+
+    json_path = output / "mission_summary.json"
+
+    json_data = json.dumps(
+        clean_json(summary),
+        indent=2
+    ).encode("utf-8")
+
+    files = [
+        (
+            "Mission PDF Report",
+            pdf_path,
+            "application/pdf",
+            pdf_data
+        ),
+        (
+            "Mission JSON",
+            json_path,
+            "application/json",
+            json_data
+        )
+    ]
+
+    for filename in [
+        "mission_observations.csv",
+        "survey_zones.csv",
+        "survey_zones.json"
+    ]:
+        file_path = output / filename
+
+        if file_path.exists():
+            mime = (
+                "text/csv"
+                if filename.endswith(".csv")
+                else "application/json"
+            )
+
+            files.append((
+                filename,
+                file_path,
+                mime,
+                file_path.read_bytes()
+            ))
+
+    video = output / "annotated_video.mp4"
+
+    if video.exists():
+        if video.stat().st_size < 100 * 1024 * 1024:
+            files.append((
+                "Annotated Video",
+                video,
+                "video/mp4",
+                video.read_bytes()
+            ))
+        else:
+            st.info(
+                "Large annotated video available "
+                "in the local mission folder."
+            )
+
+    st.success("Mission report generated successfully.")
+
+    for index, (label, file_path, mime, data) in enumerate(files):
+        left, right = st.columns([3, 2])
+
+        with left:
+            st.markdown("**" + label + "**")
+            st.caption(
+                f"{len(data) / 1024:,.2f} KB"
+            )
+
+        with right:
+            st.download_button(
+                label="Download",
+                data=data,
+                file_name=file_path.name,
+                mime=mime,
+                key=f"{key}_{output.name}_export_{index}",
+                on_click="ignore",
+                use_container_width=True
+            )
+
+    with st.expander("Local export files"):
+        st.caption(
+            "All finalized mission files are "
+            "available in this folder."
+        )
+
+        st.code(str(output.resolve()))
+
+        for file_path in sorted(output.iterdir()):
+            if file_path.is_file():
+                st.write(
+                    file_path.name,
+                    f"{file_path.stat().st_size / 1024:,.2f} KB"
+                )
+
+        st.caption(
+            "If browser downloads are blocked, "
+            "open this folder using Finder."
+        )
+
+
+def render_zone_table():
+    m = mission()
+    totals, records = zone_statistics(m["zones"])
+
+    if records:
+        st.dataframe(
+            pd.DataFrame(records),
+            use_container_width=True
+        )
+
+    st.json(totals)
+
+
+def render_statistics(m):
+    summary = summarize(m)
+    carbon = summary["carbon"]
+    last = m["last_result"] or {}
+
+    cols = st.columns(4)
+
+    cols[0].metric(
+        "Current coral detections",
+        last.get("coral_detection_count", 0)
+    )
+    cols[1].metric(
+        "Predicted seagrass",
+        fmt(last.get("seagrass_coverage_percent"), "%")
+    )
+    cols[2].metric(
+        "Analysis latency",
+        fmt(last.get("combined_analysis_ms"), "ms")
+    )
+    cols[3].metric(
+        "Estimated inference FPS",
+        fmt(summary.get("estimated_inference_fps"))
+    )
+
+    st.subheader("Carbon Intelligence")
+
+    cols = st.columns(3)
+
+    cols[0].metric(
+        "Assumed survey area",
+        fmt(carbon["survey_area_m2"], "m²")
+    )
+    cols[1].metric(
+        "Estimated habitat area",
+        fmt(carbon["habitat_area_m2"], "m²")
+    )
+    cols[2].metric(
+        "Illustrative carbon stock",
+        fmt(carbon["total_carbon_kg_c"], "kg C")
+    )
+
+    cols = st.columns(2)
+
+    cols[0].metric(
+        "Stock CO2 equivalent",
+        fmt(carbon["stock_co2_equivalent_kg"], "kg")
+    )
+    cols[1].metric(
+        "Annual sequestration scenario",
+        fmt(carbon["annual_sequestration_kg_co2e"],
+            "kg CO2e/year")
+    )
+
+    if carbon["included_zones"]:
+        pools = pd.DataFrame({
+            "pool": ["Aboveground", "Belowground", "Sediment"],
+            "carbon_kg_c": [
+                carbon["aboveground_carbon_kg_c"],
+                carbon["belowground_carbon_kg_c"],
+                carbon["sediment_carbon_kg_c"]
+            ]
+        })
+
+        st.plotly_chart(
+            px.bar(
+                pools, x="pool", y="carbon_kg_c",
+                title="Estimated carbon pools",
+                template="plotly_dark"
+            ),
+            use_container_width=True,
+            key="ocn_pools"
+        )
+
+    st.caption(
+        "Scenario estimates only. Zone area, representative "
+        "coverage and non-overlap are operator assumptions."
+    )
+
+    if m["rows"]:
+        df = pd.DataFrame(m["rows"])
+
+        st.plotly_chart(
+            px.line(
+                df.tail(300),
+                x="timestamp_seconds",
+                y="coverage_percent",
+                title="Seagrass coverage timeline",
+                template="plotly_dark"
+            ),
+            use_container_width=True,
+            key="ocn_coverage"
+        )
+
+        counts = summary["coral_class_counts"]
+
+        st.plotly_chart(
+            px.bar(
+                x=list(counts),
+                y=list(counts.values()),
+                labels={
+                    "x": "Morphology",
+                    "y": "Detection observations"
+                },
+                title="Coral morphology composition",
+                template="plotly_dark"
+            ),
+            use_container_width=True,
+            key="ocn_coral"
+        )
+
+        with st.expander("Image quality and morphology metrics"):
+            st.json(last)
+
+        with st.expander("Recent observations"):
+            st.dataframe(
+                df.tail(100), use_container_width=True
+            )
+
+        with st.expander("Survey zones"):
+            render_zone_table()
+
+
+def render_mission_control():
+    st.title("OCEAN-NET Mission Control")
+
+    st.caption(
+        "USB camera monitoring and recorded video analysis. "
+        "Arduino and robot control remain independent."
+    )
+
+    m = mission()
+    active = m["status"] in ["running", "paused"]
+
+    c1, c2, c3 = st.columns(3)
+
+    source_type = c1.selectbox(
+        "Mission input",
+        ["Upload video", "Live USB camera"],
+        disabled=active
+    )
+
+    mode = c2.selectbox(
+        "AI mode", ["accurate", "fast"],
+        disabled=active
+    )
+
+    interval = c3.selectbox(
+        "Sampling interval (seconds)",
+        [.5, 1.0, 2.0, 5.0],
+        index=1, disabled=active
+    )
+
+    source = None
+    label = None
+
+    if source_type == "Upload video":
+        uploaded = st.file_uploader(
+            "Upload ROV footage",
+            type=["mp4", "mov", "avi", "webm", "mkv"],
+            disabled=active
+        )
+
+        if uploaded is not None and not active:
+            UPLOADS.mkdir(exist_ok=True)
+
+            digest = hashlib.sha256(
+                uploaded.getbuffer()
+            ).hexdigest()
+
+            path = UPLOADS / (
+                digest[:20] + Path(uploaded.name).suffix.lower()
+            )
+
+            if not path.exists():
+                uploaded.seek(0)
+
+                with path.open("wb") as target:
+                    shutil.copyfileobj(uploaded, target)
+
+            source = str(path)
+            label = uploaded.name
+
+    else:
+        source = int(st.number_input(
+            "USB camera index",
+            min_value=0, max_value=10,
+            value=0, disabled=active
+        ))
+
+        label = "USB camera " + str(source)
+
+        st.caption(
+            "Camera index 0 may be the MacBook webcam. "
+            "External camera indexes depend on macOS."
+        )
+
+    a, b, c, d = st.columns(4)
+
+    if a.button(
+        "Start monitoring",
+        disabled=active or source is None,
+        type="primary"
+    ):
+        start_mission(source, label, mode, interval)
+        st.rerun()
+
+    if b.button(
+        "Pause", disabled=m["status"] != "running"
+    ):
+        m["status"] = "paused"
+        save_mission(m)
+        st.rerun()
+
+    if c.button(
+        "Resume", disabled=m["status"] != "paused"
+    ):
+        m["status"] = "running"
+        st.rerun()
+
+    if d.button("Stop", disabled=not active):
+        stop_mission()
+        st.rerun()
+
+    st.write("Mission status:", m["status"].upper())
+
+    if m["error"]:
+        st.error(m["error"])
+
+    st.subheader("Survey zone configuration")
+
+    carbon_mode = st.radio(
+        "Area mode",
+        ["Uncalibrated — coverage only",
+         "Operator-defined survey zone"],
+        horizontal=True
+    )
+
+    zone_name = ""
+    area = 0.0
+    confirmed = False
+
+    if carbon_mode == "Operator-defined survey zone":
+        c1, c2 = st.columns(2)
+
+        zone_name = c1.text_input(
+            "Zone ID", value="ZONE-A"
+        ).strip().upper()
+
+        existing = m["zones"].get(zone_name, {})
+
+        area = c2.number_input(
+            "Assumed zone area (m²)",
+            min_value=0.0,
+            value=float(existing.get("area_m2", 0.0)),
+            key="area_" + zone_name
+        )
+
+        confirmed = st.checkbox(
+            "I confirm this zone is separate from other zones "
+            "and the sampled frames represent this area.",
+            value=existing.get(
+                "confirmed_nonoverlap", False
+            ),
+            key="confirm_" + zone_name
+        )
+
+        st.warning(
+            "Area and non-overlap are supplied by the operator, "
+            "not measured by OCEAN-NET."
+        )
+
+    @st.fragment(run_every=.5 if active else None)
+    def live_panel():
+        current = mission()
+
+        if current["status"] == "running":
+            process_frame(zone_name, area, confirmed)
+
+        preview = st.session_state.get("ocn_preview")
+
+        if preview is not None:
+            st.image(
+                cv2.cvtColor(preview, cv2.COLOR_BGR2RGB),
+                caption="Latest analyzed frame",
+                use_container_width=True
+            )
+        else:
+            st.info("Waiting for video frames")
+
+        if (
+            not current.get("live", True)
+            and current.get("frame_count", 0) > 0
+        ):
+            st.progress(min(
+                1.0,
+                current["frame_index"] / current["frame_count"]
+            ))
+
+        st.caption(
+            f"Analyzed frames: {len(current['rows'])} | "
+            f"Status: {current['status']}"
+        )
+
+        render_statistics(current)
+
+        if active and current["status"] not in [
+            "running", "paused"
+        ]:
+            st.rerun()
+
+    live_panel()
+
+    if m["output"] and not active:
+        st.subheader("Mission export")
+        export_panel(
+            summarize(m), m["output"], "current_mission"
+        )
+
+
+def render_mission_history():
+    st.title("Mission History")
+
+    paths = sorted(
+        RUNS.glob("rov_mission_*"),
+        reverse=True
+    )
+
+    paths = [
+        p for p in paths
+        if (p / "mission_summary.json").exists()
+    ]
+
+    if not paths:
+        st.info("No saved missions yet.")
+        return
+
+    name = st.selectbox(
+        "Saved mission", [p.name for p in paths]
+    )
+
+    output = RUNS / name
+
+    summary = json.loads(
+        (output / "mission_summary.json").read_text()
+    )
+
+    st.json(summary)
+
+    csv = output / "mission_observations.csv"
+
+    if csv.exists() and csv.stat().st_size > 2:
+        df = pd.read_csv(csv)
+        st.dataframe(df, use_container_width=True)
+
+        if not df.empty:
+            st.plotly_chart(
+                px.line(
+                    df,
+                    x="timestamp_seconds",
+                    y="coverage_percent",
+                    template="plotly_dark"
+                ),
+                use_container_width=True
+            )
+
+    export_panel(summary, output, "history")
+
+
+def self_test():
+    zones = {}
+
+    totals, _ = zone_statistics(zones)
+    assert totals["total_carbon_kg_c"] is None
+
+    m = new_mission()
+
+    update_zone(m, "A", 100, True, 50)
+    update_zone(m, "A", 100, True, 50)
+
+    totals, _ = zone_statistics(m["zones"])
+
+    assert totals["included_zones"] == 1
+    assert math.isclose(totals["survey_area_m2"], 100)
+    assert math.isclose(totals["total_carbon_kg_c"], 158.75)
+
+    update_zone(m, "B", 100, False, 50)
+
+    totals, _ = zone_statistics(m["zones"])
+    assert totals["included_zones"] == 1
+
+    update_zone(m, "B", 100, True, 50)
+
+    totals, _ = zone_statistics(m["zones"])
+    assert totals["included_zones"] == 2
+    assert math.isclose(totals["total_carbon_kg_c"], 317.5)
+
+    print("Uncalibrated carbon protection: PASS")
+    print("Repeated zone ID protection: PASS")
+    print("Unconfirmed zone exclusion: PASS")
+    print("Multiple zone aggregation: PASS")
+
+    pdf = mission_pdf(summarize(m))
+    assert pdf.startswith(b"%PDF")
+    print("PDF generation: PASS")
+
+    print("Camera and video runtime: NOT YET TESTED")
+
+
+if __name__ == "__main__":
+    self_test()

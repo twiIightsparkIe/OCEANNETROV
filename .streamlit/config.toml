@@ -1,0 +1,11 @@
+[server]
+maxUploadSize = 1024
+maxMessageSize = 1024
+address = "127.0.0.1"
+
+[theme]
+base = "dark"
+primaryColor = "#2DD4BF"
+backgroundColor = "#071521"
+secondaryBackgroundColor = "#102737"
+textColor = "#E2E8F0"

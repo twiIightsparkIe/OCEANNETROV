@@ -1,0 +1,24 @@
+
+# OCEAN-NET Seagrass Segmentation Dataset
+
+path: /Users/queenshauliaa/PycharmProjects/OCEANNETROV/dataset/seagrass
+
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 12
+
+names:
+  0: Ceramium
+  1: Filamentous brown algae
+  2: Filamentous green algae
+  3: Fine grained sand
+  4: Fucus
+  5: Gravel
+  6: Laminaria
+  7: Rhodophyta
+  8: Rocks
+  9: Sphacelaria cirrosa
+  10: Ulva
+  11: Zostera marina

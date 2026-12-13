@@ -1,0 +1,410 @@
+from pathlib import Path
+import random
+import cv2
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+from torch.utils.data import Dataset, DataLoader
+import segmentation_models_pytorch as smp
+
+# ==========================================
+# CONFIGURATION
+# ==========================================
+
+ROOT = Path(__file__).resolve().parent
+
+DATASET = ROOT / "dataset/seagrass_unet_pilot"
+OUTPUT = ROOT / "runs/seagrass_unet_v1"
+
+OUTPUT.mkdir(parents=True, exist_ok=True)
+
+SEED = 42
+IMAGE_SIZE = 512
+BATCH_SIZE = 2
+EPOCHS = 80
+PATIENCE = 15
+LEARNING_RATE = 0.0001
+
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+
+DEVICE = torch.device(
+    "mps" if torch.backends.mps.is_available()
+    else "cpu"
+)
+
+print("===== OCEAN-NET U-NET V1 =====")
+print("Device:", DEVICE)
+print("Experimental pilot training")
+
+# ==========================================
+# DATASET
+# ==========================================
+
+class SeagrassDataset(Dataset):
+
+    def __init__(self, split, augment=False):
+
+        self.folder = DATASET / split
+        self.augment = augment
+
+        self.images = sorted(
+            p for p in (self.folder / "images").iterdir()
+            if p.suffix.lower() in {
+                ".jpg", ".jpeg", ".png"
+            }
+        )
+
+    def __len__(self):
+        return len(self.images)
+
+    def __getitem__(self, index):
+
+        path = self.images[index]
+        stem = path.stem
+
+        image = cv2.imread(str(path))
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+        mask = cv2.imread(
+            str(self.folder / "masks" / f"{stem}.png"),
+            cv2.IMREAD_GRAYSCALE
+        )
+
+        roi = cv2.imread(
+            str(self.folder / "roi_masks" / f"{stem}.png"),
+            cv2.IMREAD_GRAYSCALE
+        )
+
+        image = cv2.resize(
+            image,
+            (IMAGE_SIZE, IMAGE_SIZE)
+        )
+
+        mask = cv2.resize(
+            mask,
+            (IMAGE_SIZE, IMAGE_SIZE),
+            interpolation=cv2.INTER_NEAREST
+        )
+
+        roi = cv2.resize(
+            roi,
+            (IMAGE_SIZE, IMAGE_SIZE),
+            interpolation=cv2.INTER_NEAREST
+        )
+
+        # Training-only augmentation
+        if self.augment:
+
+            if random.random() < 0.5:
+                image = cv2.flip(image, 1)
+                mask = cv2.flip(mask, 1)
+                roi = cv2.flip(roi, 1)
+
+            if random.random() < 0.5:
+                image = cv2.flip(image, 0)
+                mask = cv2.flip(mask, 0)
+                roi = cv2.flip(roi, 0)
+
+            if random.random() < 0.5:
+
+                brightness = random.uniform(0.8, 1.2)
+
+                image = np.clip(
+                    image.astype(np.float32) * brightness,
+                    0,
+                    255
+                ).astype(np.uint8)
+
+        image = image.astype(np.float32) / 255.0
+
+        # ImageNet normalization
+        mean = np.array(
+            [0.485, 0.456, 0.406],
+            dtype=np.float32
+        )
+
+        std = np.array(
+            [0.229, 0.224, 0.225],
+            dtype=np.float32
+        )
+
+        image = (image - mean) / std
+
+        image = torch.from_numpy(
+            image.transpose(2, 0, 1).copy()
+        ).float()
+
+        mask = torch.from_numpy(
+            (mask > 0).astype(np.float32)
+        ).unsqueeze(0)
+
+        roi = torch.from_numpy(
+            (roi > 0).astype(np.float32)
+        ).unsqueeze(0)
+
+        return image, mask, roi
+
+
+train_dataset = SeagrassDataset(
+    "train",
+    augment=True
+)
+
+valid_dataset = SeagrassDataset(
+    "valid",
+    augment=False
+)
+
+train_loader = DataLoader(
+    train_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=True,
+    num_workers=0
+)
+
+valid_loader = DataLoader(
+    valid_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=False,
+    num_workers=0
+)
+
+print("Training images:", len(train_dataset))
+print("Validation images:", len(valid_dataset))
+
+# ==========================================
+# MODEL
+# ==========================================
+
+model = smp.Unet(
+    encoder_name="resnet34",
+    encoder_weights="imagenet",
+    in_channels=3,
+    classes=1
+).to(DEVICE)
+
+optimizer = torch.optim.AdamW(
+    model.parameters(),
+    lr=LEARNING_RATE,
+    weight_decay=0.0001
+)
+
+# ==========================================
+# ROI-AWARE LOSS
+# ==========================================
+
+def roi_loss(logits, targets, roi):
+
+    bce = F.binary_cross_entropy_with_logits(
+        logits,
+        targets,
+        reduction="none"
+    )
+
+    bce = (bce * roi).sum() / roi.sum().clamp_min(1)
+
+    probabilities = torch.sigmoid(logits)
+
+    probabilities = probabilities * roi
+    targets = targets * roi
+
+    intersection = (probabilities * targets).sum()
+
+    dice = (
+        2 * intersection + 1e-6
+    ) / (
+        probabilities.sum()
+        + targets.sum()
+        + 1e-6
+    )
+
+    dice_loss = 1 - dice
+
+    return bce + dice_loss
+
+# ==========================================
+# VALIDATION
+# ==========================================
+
+def validate():
+
+    model.eval()
+
+    losses = []
+    coverage_errors = []
+    ious = []
+    dices = []
+
+    with torch.no_grad():
+
+        for images, masks, rois in valid_loader:
+
+            images = images.to(DEVICE)
+            masks = masks.to(DEVICE)
+            rois = rois.to(DEVICE)
+
+            logits = model(images)
+
+            loss = roi_loss(
+                logits,
+                masks,
+                rois
+            )
+
+            losses.append(loss.item())
+
+            predictions = (
+                torch.sigmoid(logits) > 0.5
+            ).float() * rois
+
+            masks = masks * rois
+
+            for pred, gt, roi in zip(
+                predictions, masks, rois
+            ):
+
+                intersection = (pred * gt).sum().item()
+
+                pred_pixels = pred.sum().item()
+                gt_pixels = gt.sum().item()
+                roi_pixels = roi.sum().item()
+
+                union = (
+                    pred_pixels
+                    + gt_pixels
+                    - intersection
+                )
+
+                if union > 0:
+                    ious.append(intersection / union)
+
+                denominator = pred_pixels + gt_pixels
+
+                if denominator > 0:
+                    dices.append(
+                        2 * intersection / denominator
+                    )
+
+                gt_coverage = (
+                    100 * gt_pixels / max(roi_pixels, 1)
+                )
+
+                pred_coverage = (
+                    100 * pred_pixels / max(roi_pixels, 1)
+                )
+
+                coverage_errors.append(
+                    abs(pred_coverage - gt_coverage)
+                )
+
+    return {
+        "val_loss": float(np.mean(losses)),
+        "val_mae": float(np.mean(coverage_errors)),
+        "val_iou": float(np.mean(ious)) if ious else np.nan,
+        "val_dice": float(np.mean(dices)) if dices else np.nan
+    }
+
+# ==========================================
+# TRAINING
+# ==========================================
+
+history = []
+
+best_loss = float("inf")
+best_epoch = 0
+no_improvement = 0
+
+print("\n===== TRAINING STARTED =====")
+
+for epoch in range(1, EPOCHS + 1):
+
+    model.train()
+
+    # Avoid unstable encoder BatchNorm statistics
+    # with the very small training batch.
+    for module in model.encoder.modules():
+        if isinstance(module, torch.nn.BatchNorm2d):
+            module.eval()
+
+    train_losses = []
+
+    for images, masks, rois in train_loader:
+
+        images = images.to(DEVICE)
+        masks = masks.to(DEVICE)
+        rois = rois.to(DEVICE)
+
+        optimizer.zero_grad()
+
+        logits = model(images)
+
+        loss = roi_loss(
+            logits,
+            masks,
+            rois
+        )
+
+        loss.backward()
+        optimizer.step()
+
+        train_losses.append(loss.item())
+
+    train_loss = float(np.mean(train_losses))
+
+    metrics = validate()
+
+    history.append({
+        "epoch": epoch,
+        "train_loss": train_loss,
+        **metrics
+    })
+
+    print(
+        f"Epoch {epoch:03d}/{EPOCHS} | "
+        f"Train Loss: {train_loss:.4f} | "
+        f"Val Loss: {metrics['val_loss']:.4f} | "
+        f"MAE: {metrics['val_mae']:.2f} pp | "
+        f"IoU: {metrics['val_iou']:.4f} | "
+        f"Dice: {metrics['val_dice']:.4f}"
+    )
+
+    if metrics["val_loss"] < best_loss:
+
+        best_loss = metrics["val_loss"]
+        best_epoch = epoch
+        no_improvement = 0
+
+        torch.save(
+            model.state_dict(),
+            OUTPUT / "best.pt"
+        )
+
+        print("  Best model saved!")
+
+    else:
+
+        no_improvement += 1
+
+    pd.DataFrame(history).to_csv(
+        OUTPUT / "training_history.csv",
+        index=False
+    )
+
+    if no_improvement >= PATIENCE:
+
+        print("\nEarly stopping triggered")
+        break
+
+torch.save(
+    model.state_dict(),
+    OUTPUT / "last.pt"
+)
+
+print("\n===== TRAINING COMPLETE =====")
+print("Best epoch:", best_epoch)
+print("Best validation loss:", best_loss)
+print("Best weights:", OUTPUT / "best.pt")
+print("Training history:", OUTPUT / "training_history.csv")
