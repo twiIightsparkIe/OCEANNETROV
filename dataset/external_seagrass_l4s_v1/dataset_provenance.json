@@ -1,0 +1,51 @@
+{
+  "project": "OCEAN-NET",
+  "repository": "TorbenGl/AQUABENCH",
+  "configuration": "l4s",
+  "split": "test",
+  "revision": "f02e8c96b56d56b1bf053247880b3430a1cf582c",
+  "images": 1204,
+  "masks": 1204,
+  "class_mapping": {
+    "0": "background",
+    "1": "seagrass"
+  },
+  "mask_encoding": [
+    0,
+    1
+  ],
+  "reference_files": 1017,
+  "unique_reference_files": 157,
+  "cross_dataset_exact_pixel_images": 0,
+  "cross_dataset_near_duplicate_images": 0,
+  "internal_repeated_exact_images": 0,
+  "internal_near_duplicate_images": 1,
+  "dhash_threshold": 5,
+  "mean_coverage_percent": 33.6774283205288,
+  "median_coverage_percent": 0.7601420084635417,
+  "empty_images": 600,
+  "full_foreground_images": 76,
+  "coverage_distribution": {
+    "empty": 600,
+    "very_high": 314,
+    "high": 117,
+    "medium": 72,
+    "very_low": 51,
+    "low": 50
+  },
+  "roi_policy": "full_frame",
+  "session_independence_verified": false,
+  "species_compatibility_verified": false,
+  "class_encoding_documented": true,
+  "external_benchmark_approved": false,
+  "checkpoint_integrity": "PASS",
+  "development_source_integrity": "PASS",
+  "external_source_integrity": "PASS",
+  "images_excluded": 0,
+  "manual_annotation": false,
+  "retraining": false,
+  "threshold_tuning": false,
+  "inference_performed": false,
+  "elapsed_seconds": 154.10331499995664,
+  "completed": true
+}

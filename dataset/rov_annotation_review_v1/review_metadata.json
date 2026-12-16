@@ -1,0 +1,16 @@
+{
+    "project": "OCEAN-NET",
+    "dataset": "rov_annotation_review_v1",
+    "total_images": 154,
+    "retained_candidates": 122,
+    "uncertain_candidates": 20,
+    "provisional_exclusions": 12,
+    "recording_files": 4,
+    "survey_groups": 1,
+    "full_resolution_review_completed": false,
+    "ground_truth_available": false,
+    "expert_verified": false,
+    "ai_inference_performed": false,
+    "original_images_modified": false,
+    "original_images_deleted": false
+}

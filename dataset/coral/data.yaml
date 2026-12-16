@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 8
+names: ['Acropora Branching', 'Acropora Tabulate', 'Encrusting', 'Foliose', 'Massive', 'Non-acropora branching', 'Submassive', 'mushroom']
+
+roboflow:
+  workspace: queensha-tarwoto
+  project: coral-quadrat-md-zmcwn
+  version: 1
+  license: CC BY 4.0
+  url: https://app.roboflow.com/queensha-tarwoto/coral-quadrat-md-zmcwn/1

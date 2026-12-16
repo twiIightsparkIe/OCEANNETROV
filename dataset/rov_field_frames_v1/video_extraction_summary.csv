@@ -1,0 +1,6 @@
+video_id,filename,status,reason,fps,reported_frames,decoded_frames,frame_count_difference,decoded_duration_seconds,extracted_images,decoder_timestamp_reversals,source_video_sha256
+459dd818,"Cockpit (Dec 03, 2025 - 04꞉47꞉32 GMT+7) #459dd818.webm",excluded,indoor_camera_test,,,,,,,,
+7774abc9,"Cockpit (Dec 03, 2025 - 11꞉41꞉25 GMT+7) #7774abc9.webm",decoded,,30.0,2992.0,1227.0,-1765.0,40.9,9.0,0.0,d5c055719bf0d60e7d38aa151bfb5f47cbb4dc02717164e827dc9af7cce69bac
+5252f774,"Cockpit (Dec 03, 2025 - 11꞉46꞉47 GMT+7) #5252f774.webm",decoded,,29.666666666666668,8275.0,8368.0,93.0,282.0674157303371,57.0,0.0,0b8ef22401d5dea7cf7c757ab0a8a81e7f5d6bbfd6fcc98155276c957895e6da
+3ec8740b,"Cockpit (Dec 03, 2025 - 11꞉52꞉53 GMT+7) #3ec8740b.webm",decoded,,30.0,6369.0,6369.0,0.0,212.3,43.0,0.0,d6ca69f8badd89d7c446ac181bab31243c36e448a091f25f086a37e658c83206
+dc34f18a,"Cockpit (Dec 03, 2025 - 11꞉57꞉20 GMT+7) #dc34f18a.webm",decoded,,30.0,6571.0,6601.0,30.0,220.03333333333333,45.0,0.0,e425d4f2c4adf6befb03ac2fe4eec51f0a0ace48c943a8ab917e367a4630971f

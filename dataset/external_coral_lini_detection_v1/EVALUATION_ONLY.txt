@@ -1,0 +1,5 @@
+External evaluation dataset only.
+Do not train, fine-tune or optimize on this dataset.
+The YAML train and val paths are compatibility aliases.
+Original annotations: LINI Foundation, CC BY 4.0.
+Derived annotations: polygon-enclosing bounding boxes.

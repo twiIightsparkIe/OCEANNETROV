@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 12
+names: ['Ceramium', 'Filamentous brown algae', 'Filamentous green algae', 'Fine grained sand', 'Fucus', 'Gravel', 'Laminaria', 'Rhodophyta', 'Rocks', 'Sphacelaria cirrosa', 'Ulva', 'Zostera marina']
+
+roboflow:
+  workspace: kso-seagrass
+  project: kso-seagrass-inst-segm
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/kso-seagrass/kso-seagrass-inst-segm/dataset/1

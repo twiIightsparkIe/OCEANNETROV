@@ -1,0 +1,31 @@
+{
+    "dataset_version": "V4_curated",
+    "dataset_role": "development_pool",
+    "total_annotated_images": 80,
+    "total_usable_images": 67,
+    "original_revised_images": 42,
+    "retained_expansion_images": 25,
+    "excluded_expansion_images": 13,
+    "positive_images": 46,
+    "negative_images": 21,
+    "recording_sessions": 34,
+    "shared_development_sessions": 21,
+    "protected_session_overlap": 0,
+    "duplicate_frame_ids": 0,
+    "byte_identical_duplicates": 0,
+    "remaining_outside_pixels": 0,
+    "mean_coverage_percent": 9.639190124700777,
+    "median_coverage_percent": 5.276868806423913,
+    "maximum_coverage_percent": 44.554279785711806,
+    "coverage_distribution": {
+        "empty": 21,
+        "low": 17,
+        "very_low": 12,
+        "medium": 11,
+        "high": 6
+    },
+    "annotation_status": "provisionally_curated",
+    "independent_test": false,
+    "dataset_split_created": false,
+    "model_training_started": false
+}

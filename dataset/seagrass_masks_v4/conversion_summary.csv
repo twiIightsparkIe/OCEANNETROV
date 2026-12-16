@@ -1,0 +1,2 @@
+total_images,recording_sessions,positive_images,empty_images,total_seagrass_polygons,mean_coverage_percent,median_coverage_percent,maximum_coverage_percent,images_requiring_clipping,total_pixels_removed,maximum_outside_percent_of_roi,maximum_removed_seagrass_percent,remaining_outside_pixels
+42,34,31,11,878,10.730853389366517,7.10278620018984,44.554279785711806,22,2173,0.7686610251535281,1.8815400648117746,0

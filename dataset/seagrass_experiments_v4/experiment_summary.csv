@@ -1,0 +1,7 @@
+experiment,split,images,sessions,positive,negative,mean_coverage_percent,session_overlap,frame_overlap,byte_overlap
+V2_R,train,34,27,22,12,10.064575675992257,0,0,0
+V2_R,valid,8,7,6,2,11.62821877690266,0,0,0
+V4A,train,34,27,25,9,10.51970859229919,0,0,0
+V4A,valid,8,7,6,2,11.62821877690266,0,0,0
+V4B,train,52,27,34,18,8.62585044943121,0,0,0
+V4B,valid,8,7,6,2,11.62821877690266,0,0,0

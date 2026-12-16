@@ -1,0 +1,20 @@
+{
+    "model_classes": {
+        "0": "Acropora Branching",
+        "1": "Acropora Tabulate",
+        "2": "Encrusting",
+        "3": "Foliose",
+        "4": "Massive",
+        "5": "Non-acropora branching",
+        "6": "Submassive",
+        "7": "mushroom"
+    },
+    "annotation_only_labels": [
+        "uncertain_coral"
+    ],
+    "model_class_count": 8,
+    "annotation_label_count": 9,
+    "uncertain_label_is_model_class": false,
+    "model_path": "runs/coral_model_v2-3/weights/best.pt",
+    "model_sha256": "962fe01942cf01d657627cf37f48591a93c9e04b58393344848d1c68becbc330"
+}

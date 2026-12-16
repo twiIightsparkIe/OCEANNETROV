@@ -1,0 +1,9 @@
+image,source,session,width,height,roi_pixels,seagrass_pixels,outside_roi_pixels,coverage_percent,seagrass_polygons,positive,category,assigned_split
+blabergsholmen_0810_1_2_frame_1801_jpg.rf.b5210aad95f1d18e2cd3159114cc8d97.jpg,reserved_test,blabergsholmen_0810_1_2,640,640,107876,4984,1,4.62011939634395,19,1,,test
+blabergsholmen_0910_1_1_frame_5139_jpg.rf.619ffb1eb955f677b2da44886a0f0d05.jpg,reserved_test,blabergsholmen_0910_1_1,640,640,106823,16558,87,15.500407215674528,21,1,,test
+fiskebackskil_1010_1_4_frame_1447_jpg.rf.35efb3adac884f5c8ffc7ac381c11435.jpg,reserved_test,fiskebackskil_1010_1_4,640,640,109586,50881,73,46.430200938076034,218,1,,test
+fiskebackskil_1010_1_6_frame_2926_jpg.rf.43e90b4d8a175c36d09c7c1f8dba4965.jpg,reserved_test,fiskebackskil_1010_1_6,640,640,109295,33299,132,30.46708449608857,63,1,,test
+kristineberg_0110_2_1_frame_5487_jpg.rf.da3775c349d667a35b3a37b767f27b7d.jpg,reserved_test,kristineberg_0110_2_1,640,640,179843,0,0,0.0,0,0,,test
+kristineberg_1709_1_4_frame_325_jpg.rf.1eb6b4708ae503364c07987d14759038.jpg,reserved_test,kristineberg_1709_1_4,640,640,252621,21599,9,8.549962196333638,31,1,,test
+kristineberg_1709_1_6_frame_290_jpg.rf.93db64b22869421bed8f84c581a02513.jpg,reserved_test,kristineberg_1709_1_6,640,640,254286,76583,6,30.11687627317273,34,1,,test
+kristineberg_2309_3_0_frame_568_jpg.rf.12f75ced34c723f1fda5c4fde394fce1.jpg,reserved_test,kristineberg_2309_3_0,640,640,177411,0,0,0.0,0,0,,test

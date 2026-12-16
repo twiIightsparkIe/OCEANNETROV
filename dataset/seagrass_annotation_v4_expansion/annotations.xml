@@ -1,0 +1,812 @@
+<?xml version="1.0" encoding="utf-8"?>
+<annotations>
+  <version>1.1</version>
+  <meta>
+    <task>
+      <id>2814442</id>
+      <name>OCEAN-NET Seagrass V4 Expansion</name>
+      <size>38</size>
+      <mode>annotation</mode>
+      <overlap>0</overlap>
+      <bugtracker></bugtracker>
+      <created>2026-12-05 09:28:41.141609+00:00</created>
+      <updated>2026-12-06 02:09:20.093409+00:00</updated>
+      <subset>default</subset>
+      <start_frame>0</start_frame>
+      <stop_frame>37</stop_frame>
+      <frame_filter>step=1</frame_filter>
+      <segments>
+        <segment>
+          <id>4794928</id>
+          <start>0</start>
+          <stop>37</stop>
+          <url>https://app.cvat.ai/api/tasks/2814442/dataset/export/api/jobs/4799584</url>
+        </segment>
+      </segments>
+      <owner>
+        <username>queensha</username>
+        <email>auliaq2401@gmail.com</email>
+      </owner>
+      <assignee></assignee>
+      <labels>
+        <label>
+          <name>seagrass</name>
+          <color>#e83eae</color>
+          <type>polygon</type>
+          <attributes>
+          </attributes>
+        </label>
+        <label>
+          <name>survey_roi</name>
+          <color>#22c55e</color>
+          <type>polygon</type>
+          <attributes>
+          </attributes>
+        </label>
+      </labels>
+    </task>
+    <dumped>2026-12-06 02:09:32.571223+00:00</dumped>
+  </meta>
+  <image id="0" name="blabergsholmen_0810_1_1_frame_3521_jpg.rf.2933850a1820a8d84f114b114a3cecbf.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="259.09,101.24;243.85,108.41;233.90,123.74;221.45,208.00;198.95,382.79;193.66,449.03;198.95,480.49;216.96,495.73;260.80,503.71;275.14,500.21;303.82,504.60;309.20,510.88;392.56,518.95;407.80,506.49;419.45,519.84;480.49,522.62;496.54,511.78;503.71,489.37;501.11,451.81;478.70,276.03;460.77,160.49;456.20,145.25;446.43,135.31;398.03,120.96;378.22,118.36;374.72,119.26;317.27,109.31;317.27,104.02" z_order="0">
+    </polygon>
+  </image>
+  <image id="1" name="blabergsholmen_0910_1_3_frame_1837_jpg.rf.40f9800568113d2eadfbb62959e34730.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="243.85,98.64;228.62,107.52;216.96,173.04;204.32,262.59;187.38,418.64;185.50,474.22;206.12,495.73;251.92,503.71;271.64,495.73;295.75,504.60;302.92,510.88;386.29,514.55;403.41,502.01;412.28,515.45;446.43,516.35;470.54,514.55;486.77,510.88;493.04,500.21;497.43,474.22;486.77,381.89;469.65,255.42;456.20,167.66;453.60,148.75;443.74,133.60;424.02,123.74;373.74,111.19;371.05,116.48;309.20,104.92;310.10,101.24" z_order="0">
+    </polygon>
+  </image>
+  <image id="2" name="blabergsholmen_0910_1_4_frame_249_jpg.rf.dbf49b3ce294b1bf5a5b9f18e3278699.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="242.06,100.35;229.51,110.30;221.45,139.88;208.90,227.63;197.15,314.67;189.18,398.03;187.38,458.08;196.35,487.66;224.13,501.11;251.92,504.60;265.37,499.32;279.71,499.32;294.86,504.60;304.81,509.18;384.49,513.66;403.41,500.21;414.07,513.66;452.71,513.66;475.92,513.66;485.87,509.18;493.04,501.11;493.94,487.66;493.94,440.07;478.70,327.22;460.77,208.90;449.03,144.27;441.86,129.03;369.34,112.09;368.45,114.69;308.30,104.92;308.30,101.24" z_order="0">
+    </polygon>
+  </image>
+  <image id="3" name="fiskebackskil_1010_1_1_frame_3921_jpg.rf.5e424848c390774e950cd5374a7e1ca9.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="234.80,102.14;218.67,115.59;204.32,207.01;181.11,377.41;174.83,460.77;181.11,493.04;200.83,509.98;239.28,515.45;257.30,509.98;279.71,511.78;292.26,518.05;373.74,524.32;394.35,512.67;404.30,523.52;448.13,525.22;470.54,521.73;482.20,510.88;486.77,495.73;457.10,244.75;444.64,151.53;433.79,129.93;367.55,114.69;363.88,117.47;302.03,110.30;302.03,104.92" z_order="0">
+    </polygon>
+  </image>
+  <image id="4" name="fiskebackskil_1010_1_1_frame_739_jpg.rf.8ab5b37b2386d12f941e744a86e10d00.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="210.60,133.60;198.05,147.05;180.21,339.76;175.73,493.94;190.88,530.60;222.34,536.07;249.23,536.96;259.90,528.90;284.19,528.90;297.64,533.29;381.89,527.10;394.35,510.88;408.69,522.62;479.60,509.98;488.56,492.06;486.77,447.24;459.88,317.27;430.30,181.11;424.02,150.54;414.97,131.81;374.72,125.53;344.16,123.74;341.56,126.43;280.52,127.24;278.81,122.76" z_order="0">
+    </polygon>
+  </image>
+  <image id="5" name="fiskebackskil_1010_1_2_frame_4844_jpg.rf.885ea8241efb46eb08f0dee87f4cb953.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="260.71,116.23;276.04,176.88;276.04,232.43;275.40,284.15;265.18,282.87;270.29,177.52" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="227.63,111.19;215.17,129.93;195.45,242.06;173.04,439.26;175.73,492.06;189.18,513.66;230.41,519.84;250.13,518.05;272.54,518.95;290.38,524.32;376.52,526.12;393.46,518.05;401.52,527.10;448.13,527.10;472.43,525.22;484.88,512.67;486.77,483.99;459.88,294.05;440.96,163.09;427.52,138.08;382.79,129.03;363.07,123.74;357.60,126.43;302.92,117.47;302.92,114.69" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="293.28,120.70;279.87,196.04;282.42,264.99;290.08,309.05;287.53,312.24;277.31,272.02;277.31,191.57" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="237.09,243.92;259.44,286.06;286.89,369.70;286.89,378.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="176.44,450.15;209.00,407.37;225.60,391.41;225.60,386.30;205.17,403.54;177.71,441.21" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="318.82,313.52;348.19,485.27;348.19,494.84;332.22,427.16;313.71,312.24" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="337.97,201.78;343.72,341.61;350.10,356.29;350.10,323.09" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="295.83,121.34;299.02,285.42;302.22,395.88;311.79,404.82;306.05,374.17;302.85,266.91" z_order="0">
+    </polygon>
+  </image>
+  <image id="6" name="fiskebackskil_1010_1_3_frame_485_jpg.rf.c224db0887131c934fce437e19de79e2.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="327.75,416.31;423.53,340.97;424.16,348.63;331.59,421.42" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="260.71,456.53;330.31,521.02;316.90,521.66;258.16,461.64" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="317.54,449.51;365.42,527.40;353.93,526.13" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="307.96,394.60;380.11,509.53;373.72,513.36" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="401.82,411.20;426.08,527.40;434.38,526.77" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="229.51,112.09;216.96,120.96;213.29,136.20;184.60,334.39;173.04,458.08;178.33,493.04;197.15,510.88;232.11,518.05;247.35,516.35;255.42,511.78;285.98,517.15;290.38,523.52;371.94,526.12;394.35,514.55;401.52,525.22;451.81,528.00;477.71,519.84;484.88,503.71;477.71,414.97;457.10,274.24;444.64,180.21;437.47,147.05;424.02,133.60;381.89,123.74;360.38,119.26;360.38,121.86;297.64,115.59;297.64,110.30;242.06,108.41" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="378.83,365.23;413.31,424.61;442.68,526.77" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="382.02,266.91;479.07,431.63;475.24,439.30;378.19,268.82" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="267.10,205.61;299.02,250.95;311.15,288.62;330.95,326.29;330.95,332.03" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="255.61,114.31;290.08,166.03;316.90,252.22;331.59,314.79" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="203.25,212.64;261.99,247.12;274.12,273.29" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="210.28,166.03;262.63,238.18;273.48,277.76;273.48,277.76" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="214.74,146.24;254.33,220.30;284.34,293.09;285.61,311.60" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="219.85,119.42;254.97,214.55;284.98,307.13;251.14,212.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="223.68,119.42;256.88,195.40;273.48,243.92;283.70,298.19" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="234.54,111.76;252.41,162.84;260.71,200.51;272.85,245.20;284.98,305.85" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="182.82,365.87;221.77,436.74;218.58,450.79" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="235.18,249.03;279.23,302.02;279.23,290.53" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="258.80,109.21;352.65,231.79;359.68,215.83" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="193.04,337.14;291.36,522.30;279.87,515.27;188.57,346.72" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="280.51,321.18;315.62,360.12;315.62,349.27;284.34,316.07" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="397.35,175.61;458.64,292.45;455.45,268.82" z_order="0">
+    </polygon>
+  </image>
+  <image id="7" name="fiskebackskil_1010_1_5_frame_193_jpg.rf.329b0e6bf750d9bfddaef5ba3f661c20.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="235.95,107.70;218.21,118.55;209.34,183.61;185.68,372.88;178.78,470.47;193.56,506.95;233.98,514.83;263.56,505.96;294.11,511.88;304.96,519.76;375.94,520.75;398.61,508.92;410.44,519.76;473.53,517.79;486.34,505.96;494.23,483.29;468.60,288.10;442.97,148.12;435.08,128.40;416.35,121.50;363.12,113.62;360.16,117.56;300.03,110.66;300.03,106.72" z_order="0">
+    </polygon>
+  </image>
+  <image id="8" name="fiskebackskil_1010_1_5_frame_3340_jpg.rf.33873a7e31c4fdd6f654e3aed62516ba.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="233.00,113.62;217.22,128.40;189.62,325.56;177.79,459.63;182.72,493.15;201.45,513.85;237.92,521.73;259.61,514.83;283.27,519.76;296.09,524.69;374.95,529.62;394.67,515.82;408.47,530.61;458.74,529.62;473.53,525.68;484.37,518.78;489.30,505.96;488.32,453.71;473.53,334.43;446.91,172.76;442.97,156.99;435.08,140.23;422.27,133.33;363.12,122.49;362.13,126.43;302.00,120.52;302.00,115.59" z_order="0">
+    </polygon>
+  </image>
+  <image id="9" name="kristineberg_1709_1_1_frame_5187_jpg.rf.47c2840b37734f7ce1cede56b6e34259.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="200.36,0.00;187.65,19.97;154.13,313.73;144.27,415.27;133.43,565.11;140.33,620.31;155.10,640.00;585.91,640.00;586.90,614.40;560.28,322.60;532.68,104.74;521.83,48.55;488.32,24.90;367.06,1.24;297.82,0.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="266.31,381.75;223.99,439.23;183.28,508.69;168.11,557.38;166.51,541.42;175.29,500.70;220.00,429.65;262.31,378.55" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="186.47,594.91;211.22,540.62;247.94,510.28;278.28,498.31;313.41,498.31;326.18,506.29;307.02,506.29;277.48,503.89;255.13,511.08;217.61,543.01" z_order="0">
+    </polygon>
+  </image>
+  <image id="10" name="kristineberg_1709_1_2_frame_286_jpg.rf.01d02ef3091625da5fadab72daaed814.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="146.93,359.94;200.06,398.76;235.81,440.64;235.81,456.99;194.95,407.95;146.93,372.20" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="299.15,516.24;334.91,588.77;334.91,571.41;305.28,509.09" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="214.36,622.49;250.12,579.58;282.81,570.38;303.24,574.47;308.35,605.12;324.69,636.79;312.43,636.79;301.20,606.14;296.09,582.64;282.81,579.58;260.33,581.62" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="183.50,0.00;156.10,229.94;134.42,518.78;140.33,592.71;165.96,626.23;233.98,637.07;249.75,631.16;294.11,639.04;342.58,640.00;445.96,640.00;455.78,630.17;461.15,640.00;517.02,640.00;569.15,639.04;582.95,617.36;584.92,571.02;575.07,454.70;545.49,212.20;530.70,91.93;526.76,56.44;517.89,21.94;495.00,0.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="356.36,442.69;408.46,493.77;402.33,473.33" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="383.94,34.05;408.46,251.65;413.57,421.23;411.53,514.20;406.42,475.38;407.44,413.06;404.38,260.84" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="252.16,139.27;285.87,184.22;318.56,248.58;343.08,318.05;354.32,386.50;355.34,450.86;355.34,518.28;345.12,589.80;342.33,640.00;328.12,640.00;332.86,588.77;350.23,517.26;348.19,449.84;350.23,387.52;337.97,323.16;317.54,258.80" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="383.94,472.31;386.99,640.00;376.83,640.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="305.28,2.38;347.17,143.36;390.07,376.28;431.96,592.86;439.21,640.00;438.88,640.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="417.66,37.11;454.43,161.75;463.63,221.00;461.59,295.58;462.61,419.19;451.37,512.15;454.43,592.86;454.43,632.70;441.15,637.81;443.20,499.89;455.46,418.17;457.50,293.53;456.48,222.02;446.26,160.73" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="530.03,81.04;522.88,195.46;506.54,332.35;500.41,441.66;497.34,549.95;497.34,625.55;525.95,281.27;539.23,189.33" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="504.49,214.87;499.38,505.00;498.36,626.57;488.29,640.00;486.23,640.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="268.50,347.68;212.32,638.83;199.04,635.77;258.29,350.74" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="156.13,338.48;173.50,370.15;195.97,487.64;216.40,571.41;210.27,590.82" z_order="0">
+    </polygon>
+  </image>
+  <image id="11" name="kristineberg_1709_1_2_frame_402_jpg.rf.479448be3d2cb3d00e00c96daa595cf4.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="441.14,640.00;562.19,429.13;518.58,538.66;469.90,625.88;448.73,640.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="243.74,227.31;303.58,373.35;275.18,262.81" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="300.06,-0.00;343.74,145.12;367.45,290.38;349.67,128.81;308.99,0.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="508.44,175.59;514.53,254.70;514.53,365.24;506.41,340.90" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="446.58,161.39;429.34,318.59;413.11,442.32;408.04,601.54;396.91,640.00;396.78,640.00;391.81,636.03;406.01,441.30;417.17,319.60;436.44,169.51" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="259.97,181.68;297.49,476.80;314.74,623.86;299.52,626.90" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="235.63,257.74;315.75,363.21;425.28,589.37;443.69,640.00;436.29,640.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="318.79,62.00;283.30,168.49;271.13,246.58;275.18,361.18;268.08,198.92;292.42,116.77" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="183.61,0.00;164.98,147.13;145.26,319.65;134.42,446.81;126.53,549.34;134.42,599.61;142.30,621.30;168.48,640.00;575.07,640.00;579.01,616.37;558.31,376.82;529.72,137.28;520.85,78.13;516.90,55.50;507.05,32.78;466.63,17.99;413.40,1.24;269.37,0.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="294.04,11.57;272.59,68.78;240.92,182.18;230.71,277.19;232.75,422.25;232.75,447.79;223.55,276.17;238.88,154.60;269.50,52.40" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="208.59,5.95;186.28,189.38;170.17,320.76;170.17,405.04;159.02,398.84;181.33,147.24;201.16,15.87" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="159.02,206.73;162.74,257.55;160.26,329.43;159.02,436.02;151.58,474.44;150.34,375.29;149.10,314.56" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="166.45,436.02;207.35,483.12;247.01,547.57;285.44,618.22;285.44,639.29;278.29,640.00;272.84,640.00;245.77,568.64;194.96,481.88;162.74,442.22" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="544.95,263.82;542.92,343.94;552.05,506.21;558.14,608.64;573.35,606.61;564.22,507.23" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="474.97,277.01;501.34,341.92;526.70,438.26;540.90,527.51;558.98,640.00;543.78,640.00;516.56,449.42" z_order="0">
+    </polygon>
+  </image>
+  <image id="12" name="kristineberg_1709_1_3_frame_5247_jpg.rf.78bcdc3ced1a815df1f432c98f5d72ba.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="189.09,359.34;149.27,388.54;149.27,377.92;178.47,355.80" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="212.29,13.07;193.56,24.90;178.78,81.09;157.09,284.16;139.35,511.88;135.40,590.74;140.33,633.13;143.39,640.00;590.84,640.00;590.84,606.51;541.55,217.12;516.90,72.21;510.99,60.38;502.12,44.61;400.58,20.95;400.58,24.90;306.93,17.99;305.94,13.07" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="160.77,384.12;166.08,391.19;221.83,376.15;258.11,372.61;295.27,383.23;397.92,415.09;438.62,415.09;438.62,433.67;400.57,428.36;327.13,405.35;282.89,389.42;261.65,384.12;228.91,384.12;199.71,392.08;158.12,397.39" z_order="0">
+    </polygon>
+  </image>
+  <image id="13" name="kristineberg_1709_1_5_frame_4215_jpg.rf.b16ce5045cd7f02d51c76f4a444a0846.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="152.81,385.88;202.36,490.30;224.48,623.92;215.64,623.92;193.51,519.50" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="197.54,0.00;191.59,10.11;179.76,93.90;160.05,263.46;144.27,416.25;136.39,531.59;140.33,604.54;156.10,636.09;175.67,640.00;584.93,640.00;588.87,619.33;574.08,442.87;538.59,178.68;524.79,77.14;515.92,48.55;500.15,27.85;384.64,0.00" z_order="0">
+    </polygon>
+  </image>
+  <image id="14" name="kristineberg_1709_1_7_frame_1686_jpg.rf.c733d7f797bb8b6078e1cd4bca583be7.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="424.32,166.39;421.96,227.01;425.11,264.81;432.19,168.75" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="212.10,0.00;201.45,27.85;186.66,127.42;167.93,263.46;151.18,435.97;138.36,528.63;141.32,604.54;158.57,640.00;589.85,640.00;582.95,542.44;557.32,288.10;539.58,142.20;530.70,75.17;517.89,59.40;502.12,44.61;332.56,11.09;296.04,0.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="379.34,73.53;360.75,323.06;358.10,380.58;362.52,380.58;385.53,72.64;388.19,78.83" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="284.96,295.51;337.71,248.27;382.59,175.05;409.36,111.27;409.36,89.23;403.06,42.78;404.64,90.02;392.83,152.22;336.14,235.67" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="400.70,41.20;403.85,87.65;406.21,25.45;403.85,30.96" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="307.79,6.56;313.31,145.13;304.65,149.85;303.86,53.80;302.28,2.62" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="337.71,16.00;309.37,24.67;299.92,40.41;291.26,66.40;287.32,85.29;284.17,75.06;288.11,49.86;295.20,28.60;303.07,16.01;329.05,9.71" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="336.93,23.88;284.96,96.31;258.19,149.85;255.04,145.13;276.30,98.68;304.65,56.16" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="197.57,49.86;235.36,110.49;242.45,129.38;240.87,129.38;199.93,62.46" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="281.03,108.91;295.20,163.24;307.79,291.58;321.97,412.04;327.48,391.57;311.73,271.10;299.92,151.43" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="233.00,164.81;251.89,236.46;246.38,238.82;231.42,175.84" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="268.59,222.12;327.80,270.29;362.92,330.51;387.01,428.86;374.97,428.86;364.93,358.61;349.88,316.46;327.80,274.31" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="446.22,377.68;458.26,334.52;486.37,294.38;516.47,273.30;545.58,251.22;541.56,246.21;514.47,263.27;486.37,279.32;463.28,318.46;444.21,364.63" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="407.08,637.61;456.26,521.19;478.34,397.75;481.35,304.41;483.35,418.82;463.28,526.21;419.12,636.60" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="434.18,635.60;480.34,524.20;506.44,454.95;495.40,366.64;512.46,455.96;449.23,628.57" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="550.59,408.79;489.38,503.13;482.35,527.21;531.53,453.95;567.66,391.73" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="510.45,492.09;505.43,569.36;489.21,640.00;480.77,640.00;498.41,572.37" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="419.12,268.29;430.16,354.59;441.20,434.88;439.20,512.16;429.16,588.43;422.14,608.50;436.19,508.14;436.19,429.86" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="329.80,312.44;394.03,334.52;427.15,365.63;427.15,390.72;418.12,369.65;383.00,339.54;324.79,321.48" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="335.83,339.54;320.77,400.76;287.65,473.02;296.69,485.06;330.81,396.74" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="278.62,122.76;285.65,250.22;289.66,470.01;282.64,470.01;278.62,243.20" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="193.32,365.63;234.46,402.77;264.57,434.88;286.65,458.97;286.65,472.01" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="453.25,236.17;472.31,296.39;480.34,286.35" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="189.30,548.29;174.25,422.84;167.22,423.84;182.28,551.30" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="244.50,425.85;200.34,505.13;191.31,542.27;191.31,525.20;198.33,496.10;236.47,423.84" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="199.34,501.12;280.63,518.18;280.63,531.23;200.34,513.16" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="164.31,322.17;273.15,188.56;367.83,71.76;398.80,22.20;407.65,23.09;375.80,84.14;286.43,192.98;239.53,246.08" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="415.62,126.62;485.52,149.62;535.07,191.21;547.46,215.10;546.58,189.44;489.95,140.78;415.62,118.65" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="508.53,131.93;516.49,193.87;535.07,244.31;556.31,277.05;556.31,268.20;535.96,234.57;521.80,192.10" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="473.13,177.06;556.31,277.93;545.69,254.04;485.52,180.59" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="458.09,209.80;552.77,268.20;557.20,282.36;455.44,214.22" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="389.07,63.79;420.93,176.17;428.89,217.76;403.23,144.32;385.53,73.53" z_order="0">
+    </polygon>
+  </image>
+  <image id="15" name="kristineberg_2309_2_1_frame_4305_jpg.rf.695014b1ffefa89521cefc56304e50c1.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="238.91,102.77;222.15,113.62;213.28,142.20;197.51,257.54;171.88,481.32;166.95,577.92;178.78,622.28;211.31,638.06;240.93,640.00;540.03,640.00;542.53,623.27;528.73,456.67;507.05,318.66;486.34,169.81;477.47,138.26;391.71,110.66;388.75,116.57;349.32,109.67;319.75,106.72;311.86,98.83;251.73,96.86" z_order="0">
+    </polygon>
+  </image>
+  <image id="16" name="kristineberg_2309_2_2_frame_167_jpg.rf.eee7bb41ca1f25c29c475d9ae6e92802.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="253.70,95.87;233.98,108.69;226.10,148.12;186.66,437.94;175.82,555.25;183.71,599.61;204.41,628.20;247.78,636.09;271.44,635.10;291.04,640.00;550.50,640.00;551.41,584.82;525.78,356.12;500.15,155.02;484.37,128.40;402.55,112.63;396.64,115.59;332.56,105.73;332.56,98.83" z_order="0">
+    </polygon>
+  </image>
+  <image id="17" name="kristineberg_2309_2_3_frame_4774_jpg.rf.3c5eed9bbc18e7c226ed6bbb15e57ce6.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="210.38,613.52;254.54,501.12;328.80,360.62;336.83,361.62;259.55,510.15;218.41,614.52" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="188.30,628.57;273.60,449.93;183.28,623.56" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="275.61,327.50;321.78,232.16;384.00,200.04;439.20,214.09;470.31,263.27;470.31,263.27;444.21,204.06;383.00,188.00;347.87,203.05;309.73,237.17" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="319.77,218.11;332.82,192.01;362.92,153.88;391.02,144.84;427.15,143.84;450.24,157.89;453.25,172.94;460.27,159.90;450.24,150.86;430.16,138.82;390.02,138.82;362.92,145.85;344.86,160.90;324.79,195.02" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="410.09,394.74;370.95,550.29;362.92,550.29;408.09,404.77" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="212.38,638.61;287.65,493.09;226.44,633.59" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="471.31,152.87;446.22,175.95;425.15,224.13;426.15,233.16;453.25,176.96" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="481.35,189.00;467.30,203.05;452.24,225.13;451.24,250.22" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="304.71,319.47;336.83,272.30;372.96,260.26;381.99,257.25;357.91,258.25;327.80,275.31" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="321.78,293.38;370.95,301.40;402.06,310.44;400.06,314.45;366.94,302.41" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="470.31,517.18;489.38,481.05;514.47,454.95;516.47,464.99;493.39,485.06;480.34,517.18;470.31,527.21;445.22,498.11;441.20,454.95;447.23,418.82;450.24,486.06;453.25,499.11" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="525.50,524.20;500.42,527.21;468.30,542.27;449.23,556.32;434.18,584.42;434.18,604.49;454.25,574.38;484.36,545.28;503.43,544.27;524.50,544.27" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="486.37,548.29;439.15,640.00;428.97,640.00;463.28,580.40" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="352.89,498.11;321.78,531.23;301.70,591.44;293.68,636.60;283.64,636.60;295.68,588.43;319.77,513.16;335.83,510.15" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="259.55,509.15;309.73,480.04;345.86,422.84;360.92,377.68;336.83,429.86;301.70,470.01" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="233.00,93.90;213.28,100.80;202.44,118.55;192.58,198.39;169.91,416.25;158.08,568.07;165.96,615.38;189.62,636.09;252.71,638.06;345.95,640.00;418.36,640.00;427.20,632.14;435.84,640.00;521.60,640.00;531.69,627.21;536.62,570.04;503.10,337.39;478.46,174.74;472.54,151.08;461.70,127.42;427.20,114.60;380.86,102.77;375.94,108.69;306.93,98.83;302.00,92.91" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="208.37,362.62;232.46,288.36;258.55,246.21;302.71,240.18;329.81,240.18;329.81,235.17;320.77,230.15;296.69,230.15;264.57,236.17;254.54,238.18;234.46,269.29;220.41,307.43" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="217.40,299.40;187.30,396.74;185.29,394.74;191.31,349.58;206.36,313.45" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="233.46,423.84;265.58,321.48;298.69,237.17;289.66,237.17;263.57,313.45;229.45,430.87" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="422.14,335.53;388.01,409.79;354.89,488.07;338.84,548.29;341.85,552.30;362.92,485.06;400.06,400.76" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="214.39,418.82;297.69,352.59;339.84,333.52;361.92,333.52;354.89,327.50;333.82,327.50;301.70,345.56" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="398.05,371.66;420.13,336.53;454.25,324.49;497.40,311.44;497.40,304.41;456.26,310.44;417.12,329.50" z_order="0">
+    </polygon>
+  </image>
+  <image id="18" name="kristineberg_2309_2_4_frame_3686_jpg.rf.f14e9ced6076cff9513b119203b1f02e.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="480.34,172.94;427.15,307.43;378.98,371.65;377.98,362.62;430.16,286.35" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="410.09,585.42;425.15,522.19;476.33,463.99;517.48,430.87;517.48,424.85;491.38,446.92;461.28,462.98;415.11,515.17" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="231.02,87.00;217.22,100.80;207.37,152.06;183.71,340.35;165.96,507.93;161.03,573.98;175.82,615.38;215.25,632.14;245.81,632.14;266.51,630.17;287.21,632.14;297.07,639.04;356.86,640.00;421.82,640.00;429.17,635.10;433.25,640.00;530.91,640.00;536.62,612.43;525.78,493.15;506.06,317.68;485.36,164.88;481.42,148.12;472.54,129.39;388.75,101.79;387.77,105.73;311.86,93.90;311.86,86.01" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="519.48,514.17;470.31,628.57;523.50,524.20" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="449.23,313.45;360.92,443.91;445.22,338.54" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="453.25,375.67;501.42,334.52;503.43,345.56" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="270.59,336.53;173.24,440.90;173.24,423.84" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="267.58,377.68;164.21,542.27;164.21,525.20" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="341.85,104.70;308.73,135.81;241.49,174.95;197.33,221.12;197.33,191.01;279.63,139.83;336.83,106.71" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="189.30,316.46;240.49,269.29;339.84,233.16;397.05,221.12;398.05,226.13;337.83,239.18;247.51,272.30" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="188.30,324.49;267.58,273.30;374.97,240.18;374.97,232.16;257.55,270.29" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="350.88,247.21;275.61,295.38;222.42,341.55;179.27,398.75;179.27,385.71;221.42,333.52;279.63,286.35" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="466.29,134.81;466.29,284.34;445.22,422.84;434.18,438.90" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="417.12,275.31;484.36,165.92;443.21,223.12" z_order="0">
+    </polygon>
+  </image>
+  <image id="19" name="kristineberg_2309_2_6_frame_3462_jpg.rf.d740ff3ddd723bd7f07da26c5031078d.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="227.08,90.94;215.25,100.80;204.41,123.47;194.55,194.45;188.64,266.41;181.73,315.70;178.78,364.01;168.92,470.47;163.00,522.72;164.98,562.15;167.93,602.57;189.62,626.23;234.97,638.06;262.57,632.14;292.14,636.09;307.02,640.00;413.73,640.00;433.11,628.20;442.97,639.04;512.96,639.04;534.65,621.30;538.59,578.91;516.90,426.11;481.42,173.75;474.51,138.26;464.66,119.53;379.88,96.86;376.92,102.77;337.49,97.84;305.94,95.87;304.96,87.99" z_order="0">
+    </polygon>
+  </image>
+  <image id="20" name="kristineberg_2309_2_7_frame_3865_jpg.rf.0398e5f5baa78303d13c599fa134ea5f.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="278.62,286.35;290.67,625.56;300.70,606.50" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="232.01,94.89;219.19,102.77;211.31,121.50;208.35,154.03;195.54,241.77;187.65,298.95;163.00,509.90;162.02,588.77;175.82,620.31;211.31,635.10;224.72,640.00;532.94,640.00;534.65,629.19;528.73,513.85;479.44,152.06;467.61,132.35;385.79,107.70;378.89,115.59;348.33,106.72;311.86,100.80;311.86,96.86" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="312.74,98.68;295.68,315.45;306.72,97.67" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="358.91,132.80;334.82,430.87;350.88,430.87" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="270.59,103.70;273.60,263.27;281.63,99.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="176.26,414.81;521.49,446.92;521.49,471.01;173.24,433.88" z_order="0">
+    </polygon>
+  </image>
+  <image id="21" name="kristineberg_2309_2_7_frame_609_jpg.rf.72a71409abe4e427386c20ba25a3edfc.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="237.47,511.15;268.59,638.61;259.55,632.59" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="287.65,336.53;389.02,634.60;367.94,637.61" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="233.00,90.94;223.14,98.83;211.31,131.36;175.82,394.57;165.96,483.29;157.09,553.28;163.00,603.55;201.45,626.23;235.95,635.10;254.68,631.16;280.53,640.00;532.12,640.00;533.66,618.34;528.73,550.32;518.88,469.49;500.15,299.93;489.30,202.34;480.43,154.03;469.59,137.28;387.77,111.64;383.82,115.59;313.83,101.79;313.83,94.89" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="315.75,99.68;370.95,230.15;365.93,300.40;394.03,369.65;414.11,435.88;386.01,372.66;354.89,295.38;363.93,231.15" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="217.40,509.15;258.55,622.55;245.50,629.58" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="279.63,459.97;309.14,640.00;294.38,640.00" z_order="0">
+    </polygon>
+  </image>
+  <image id="22" name="kristineberg_2309_3_1_frame_403_jpg.rf.4bd7549e7751a210ca08674f444dd538.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="229.05,146.15;214.27,164.88;197.51,271.34;165.96,518.78;159.06,614.40;159.06,640.00;546.21,640.00;525.78,495.12;480.43,194.45;467.61,177.69;385.79,157.98;383.82,160.93;313.83,152.06;313.83,147.13" z_order="0">
+    </polygon>
+  </image>
+  <image id="23" name="kristineberg_2309_3_2_frame_2118_jpg.rf.86dda21d83cd1acc79ef0d47ee2aafc5.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="281.63,113.73;262.56,190.00;247.51,289.36;240.49,433.88;235.47,352.59;242.49,263.27;268.59,117.75" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="224.12,114.60;209.34,136.29;194.55,254.58;173.85,454.70;167.93,574.97;172.86,625.24;183.01,640.00;539.43,640.00;539.58,638.06;543.52,598.63;514.93,397.52;481.42,182.62;473.53,155.02;460.71,133.33;388.75,122.49;305.94,118.55;305.94,113.62" z_order="0">
+    </polygon>
+  </image>
+  <image id="24" name="kristineberg_2309_3_3_frame_3170_jpg.rf.02b9e50fc5af7de43031ef039636c2d8.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="238.91,121.50;219.19,132.35;209.34,156.99;175.82,421.18;163.99,582.85;169.91,633.13;175.40,640.00;544.22,640.00;542.53,628.20;536.62,550.32;480.43,173.75;460.71,150.09;385.79,130.38;379.88,134.32;307.92,125.45;308.90,121.50" z_order="0">
+    </polygon>
+  </image>
+  <image id="25" name="kristineberg_2309_3_4_frame_307_jpg.rf.8b0c2550809152e3c979d8039c4eb774.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="264.62,170.05;254.65,180.79;249.28,196.89;248.51,278.96;251.58,347.22;252.35,390.17;254.65,416.25;256.95,438.49;267.68,446.16;386.57,463.03;404.97,461.50;419.55,450.00;419.55,213.00;412.64,189.22;414.18,170.82;407.27,100.25;400.37,84.15;387.33,87.21" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="310.34,310.10;333.09,277.77;351.05,265.80;369.61,265.80;375.60,267.59;377.40,259.81;358.24,259.81;351.05,259.81;331.89,270.59" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="303.75,431.64;341.47,381.35;357.64,355.60;357.64,325.67;357.64,307.11;362.43,320.28;362.43,347.22;362.43,369.37;347.46,377.16;345.07,392.72;333.09,405.30" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="290.58,446.01;287.59,416.67;299.56,381.95;333.69,353.21;306.15,388.53;294.18,420.26" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="266.04,436.43;297.77,395.12;335.49,349.62;305.55,379.55;263.64,426.85" z_order="0">
+    </polygon>
+  </image>
+  <image id="26" name="kristineberg_2309_3_5_frame_5120_jpg.rf.becadde3cb03950c97c5b8db464bd56a.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="245.44,105.62;233.17,113.29;223.20,127.10;210.93,206.86;177.95,482.21;171.81,567.34;181.55,619.11;215.70,640.00;541.83,640.00;545.18,598.71;492.87,194.13;483.82,144.12;451.99,132.77;394.10,125.90" z_order="0">
+    </polygon>
+  </image>
+  <image id="27" name="kristineberg_2409_2_10_frame_2276_jpg.rf.13024ae451ea92eca837b340fd058af8.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="232.50,97.30;217.62,105.67;206.46,127.99;183.22,329.76;163.69,553.84;169.27,606.84;184.15,631.94;199.41,640.00;537.43,640.00;540.26,623.57;535.61,532.45;498.42,273.04;484.48,179.13;468.70,128.00;390.60,105.70;384.06,113.11;309.67,103.81;309.67,94.51" z_order="0">
+    </polygon>
+  </image>
+  <image id="28" name="kristineberg_2409_2_1_frame_4132_jpg.rf.f9bda5e146511c114f7a2c0f520bfa7e.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="197.52,346.81;227.12,399.11;220.21,401.08" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="221.20,413.91;221.20,457.33;227.12,449.43;228.11,413.91" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="297.18,449.43;310.01,479.04;317.90,475.09;304.09,446.47" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="329.74,438.58;332.70,460.29;337.64,454.37;335.66,439.57" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="319.88,239.26;319.87,283.66;325.79,273.79" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="331.72,285.63;349.48,363.59;327.77,299.45" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="240.87,94.51;226.92,106.60;222.27,115.90;216.69,149.37;200.88,253.51;178.57,420.88;169.27,517.58;167.41,565.00;171.13,593.82;185.08,619.86;213.90,628.22;239.94,634.73;256.67,630.08;278.06,631.94;291.49,640.00;539.43,640.00;541.19,628.22;524.46,436.68;493.77,193.07;486.33,160.53;479.83,140.07;392.42,111.25;389.63,115.90;353.37,107.53;319.90,103.81;318.04,98.23" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="413.83,187.48;261.42,366.68;252.21,362.50;405.45,189.99" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="464.91,181.62;439.79,256.98;469.94,189.99" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="385.36,117.97;418.02,219.30;410.48,236.05" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="396.24,148.12;448.16,130.53;428.06,124.67" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="472.45,153.98;407.97,194.18;472.45,137.23" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="477.47,169.05;454.86,342.40;479.98,183.29" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="474.96,138.91;467.42,190.83;438.95,227.67;413.83,253.63;413.83,256.98;449.00,225.16;474.96,190.83" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="469.94,140.58;493.38,250.28;503.43,305.55;510.13,305.55;479.15,142.26" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="401.63,453.17;421.81,457.08;451.09,457.08;484.28,453.17;505.76,462.94;521.37,484.41;528.53,496.78;525.28,477.25;503.15,451.87;482.98,446.67;460.20,447.97;443.28,451.87;415.95,445.37" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="399.68,552.09;415.30,518.90;433.52,516.95;445.24,525.41;445.24,550.14;448.49,554.69;447.84,525.41;434.17,510.44;406.84,512.39" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="408.14,587.23;443.28,568.36;468.01,568.36;484.28,572.91;487.53,587.23;492.09,589.18;488.84,570.96;471.92,560.55;441.98,558.60;408.79,572.91;407.49,574.87" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="265.63,624.32;311.18,495.47;330.05,480.51;324.19,509.79" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="186.23,599.60;243.50,550.79;253.26,552.74;187.54,606.75" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="175.82,561.20;306.62,501.33;338.51,468.14;338.51,457.08;295.56,494.17;173.22,546.23" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="207.71,414.13;251.31,410.88;279.29,410.88;302.72,419.99;309.88,419.99;294.26,407.62;251.96,405.02;217.47,402.42" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="197.95,524.11;296.21,437.56;267.58,479.86" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="177.77,544.28;199.25,515.00;233.09,475.95;272.78,452.52;294.91,438.86;226.58,472.70;212.26,483.11;171.27,542.33" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="352.83,408.27;309.88,433.65;282.55,468.14;250.01,502.63;209.66,529.96;179.08,541.68;191.44,528.01;229.83,508.49;270.83,475.30;300.12,434.95" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="176.47,483.11;361.94,389.40;437.43,349.70;437.43,363.37;203.15,484.41;174.52,493.52" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="178.21,477.37;263.96,429.74;302.07,426.56;298.89,442.44;267.14,442.44;208.91,466.79" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="196.53,329.05;229.09,346.81;259.68,355.69;260.67,366.55;207.39,338.92" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="353.42,432.66;368.22,602.38;350.46,448.45" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="339.61,519.49;359.85,640.00;359.71,640.00;337.64,539.23" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="328.75,340.89;297.18,405.03;281.39,405.03" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="379.50,113.79;414.67,296.34;423.88,294.67" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="234.03,217.55;211.33,272.81;192.59,318.20;198.51,281.69" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="374.15,115.92;380.07,175.12;379.08,219.52;391.91,197.82;390.92,164.27" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="300.14,427.72;384.01,414.90;412.63,427.72;412.63,437.59;384.01,430.69;305.07,437.59" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="418.55,299.45;363.29,420.82;347.50,449.43;375.13,373.45" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="386.97,203.74;358.36,379.37;334.68,559.95;333.69,601.39;330.73,557.97;348.49,390.23;377.11,204.72" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="293.24,251.12;236.30,291.32;237.14,308.06" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="304.13,253.63;234.62,315.60;298.27,251.96" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="276.49,197.53;266.44,435.35;254.72,437.86" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="321.71,231.02;286.54,327.32;278.17,327.32;317.53,225.16" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="285.71,97.04;352.70,342.40;355.21,321.46;296.59,102.06" z_order="0">
+    </polygon>
+  </image>
+  <image id="29" name="kristineberg_2409_2_2_frame_2823_jpg.rf.4785a95b2ddd6c64835146b445b19539.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="227.85,96.37;212.97,112.18;207.39,146.58;189.73,286.05;172.06,445.05;164.62,515.72;162.76,584.52;177.64,618.93;200.88,631.01;235.29,639.38;256.67,634.73;280.85,634.73;292.96,640.00;427.55,640.00;430.55,632.87;435.42,640.00;526.87,640.00;528.18,637.52;538.40,613.35;536.54,567.79;510.51,363.23;485.41,198.65;477.04,151.23;468.67,128.92;407.30,111.25;378.48,105.67;377.55,107.53;344.07,102.88;308.74,101.95;307.81,96.37" z_order="0">
+    </polygon>
+  </image>
+  <image id="30" name="kristineberg_2409_2_3_frame_3071_jpg.rf.b913f6d57f0c790b4152b6d44724587b.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="352.15,420.24;312.84,473.85;305.69,501.54;305.69,581.06;312.84,635.57;300.33,617.70;300.33,551.58;301.23,487.25;312.84,461.34" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="225.06,103.81;210.18,122.41;201.81,157.74;180.43,322.32;159.97,552.91;160.90,600.33;170.20,624.50;193.44,640.00;528.91,640.00;535.61,621.72;533.76,576.15;516.09,439.47;477.04,183.78;471.46,154.02;462.16,139.14;438.91,129.85;378.48,115.90;375.69,118.69;340.35,113.11;304.09,110.32;303.16,104.74" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="391.91,127.76;378.09,397.14;362.30,639.87;371.18,639.87;389.93,361.61;402.76,128.74" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="382.04,361.61;351.45,477.06;332.17,640.00;340.88,640.00;343.56,638.89" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="515.25,444.50;457.03,634.94;469.86,634.94;517.22,474.10" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="269.55,108.02;222.19,478.05;207.39,601.39;206.49,640.00;193.88,640.00;209.36,495.81;259.68,110.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="460.98,144.53;377.11,289.58;347.50,322.14;322.83,346.81;322.83,366.55;322.83,344.84;363.29,292.54;323.82,337.93;397.83,233.34" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="345.53,118.88;348.49,280.70;338.62,335.96;324.81,379.37;285.34,466.21;269.55,500.74;263.63,535.28;261.66,557.97;257.71,557.97;258.70,521.46;275.47,479.04;294.22,431.67;325.79,358.65;342.57,266.89" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="439.27,130.72;418.55,200.78;400.79,245.18;427.43,208.67" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="418.55,201.76;404.73,209.66;383.03,243.21;373.16,269.85;361.32,302.41;346.52,312.28;355.40,276.75;390.92,208.67;405.72,195.84;420.52,194.86" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="487.62,247.15;447.16,265.90;394.87,295.50;344.54,332.01;283.37,380.36;292.25,388.26;376.12,323.13;426.44,287.61;486.63,258.01" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="163.97,495.81;240.94,639.87;231.07,639.87;163.97,520.48" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="163.97,520.48;198.51,586.59;195.55,606.32" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="171.86,437.59;196.53,519.49;170.88,465.22" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="170.88,473.11;205.41,513.57;206.40,494.82" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="168.90,456.34;205.41,497.78;187.65,487.92" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="165.94,493.84;244.88,525.41;244.88,537.25;170.88,505.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="174.82,510.61;185.68,527.39;242.91,547.12;242.91,539.23" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="189.62,535.28;199.49,546.13;244.88,559.95;243.90,552.05" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="227.12,601.39;232.06,613.23;288.30,557.97;353.42,516.53;426.44,483.97;386.97,491.86;346.52,511.60;284.35,551.07" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="224.16,586.59;227.12,595.47;277.44,556.99;330.73,519.49;373.16,508.64;431.38,501.73;427.43,497.78;385.00,497.78;337.64,507.65;285.34,537.25" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="310.99,629.02;255.74,554.03;299.15,632.97" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="299.15,384.31;270.54,431.67;250.80,483.97;238.96,529.36;234.03,560.93;228.11,558.96;236.00,510.61;259.68,450.42;267.58,425.75" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="231.07,426.74;297.18,336.95;342.57,289.58;336.65,309.32;303.10,343.85;231.07,438.58" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="173.84,406.02;206.40,438.58;230.08,463.25;242.91,482.00;261.66,514.56;280.41,531.33;305.07,549.09;334.68,543.17;347.50,533.31;338.62,557.97;312.97,561.92;285.34,555.01;258.70,519.49;234.03,483.97;217.25,459.30;175.81,420.82" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="421.85,614.12;425.42,620.38;454.90,610.55;480.82,615.91;502.26,618.59;525.49,631.10;531.74,635.57;535.32,623.06;512.09,614.12;491.54,604.29;451.33,604.29;433.46,604.29" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="376.28,586.42;409.34,569.45;430.78,533.71;446.86,490.82;440.61,489.04;424.53,531.92;406.66,561.41" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="406.66,561.41;439.72,562.30;462.95,570.34;488.86,585.53;501.37,596.25;512.98,605.19;516.55,611.44;529.96,616.80;513.87,595.36;471.88,558.73;427.21,554.26" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="284.25,324.63;270.85,283.53;273.53,268.35;284.25,267.45;303.01,278.17;311.05,288.90;323.56,285.32;298.55,262.98;275.31,262.98;269.06,271.03;273.53,297.83" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="286.93,469.38;268.17,464.02;244.04,464.02;232.43,468.49;232.43,465.80;232.43,462.23;232.43,459.55;236.00,459.55;245.83,457.76;259.23,457.76;272.63,457.76;287.82,457.76;291.40,462.23;294.08,474.74;300.33,494.40;292.29,514.05;283.36,514.95;293.18,497.08;294.97,482.78" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="375.38,472.06;420.06,428.28;387.00,441.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="489.75,262.99;445.08,330.89;393.25,381.82;464.73,288.90;481.71,263.88" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="213.67,229.93;239.58,271.92;236.00,290.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="193.12,386.29;208.30,349.65;232.43,328.21;232.43,314.81;205.62,345.19" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="461.16,375.56;385.21,469.38;387.00,493.50;476.35,376.46" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="193.12,405.94;274.42,354.12;263.70,343.40" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="304.80,432.75;373.60,379.14;373.60,397.01" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="425.42,479.21;473.67,485.46;507.62,459.55;503.15,489.04;479.92,497.08" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="439.71,177.21;432.57,419.34;431.67,204.02" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="256.55,225.46;275.31,223.67;309.27,228.14;334.28,239.75;294.08,220.99;261.02,215.63" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="243.15,109.31;207.41,193.29;254.76,109.31" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="241.36,103.95;250.30,212.95;255.66,104.84" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="224.39,108.41;223.49,223.67;219.03,112.88" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="181.50,313.02;242.26,229.03;187.75,288.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="275.32,311.23;254.76,323.74;248.51,355.91;245.83,413.98;268.17,489.93;238.68,421.13;237.79,355.91;250.30,314.81;267.27,304.08" z_order="0">
+    </polygon>
+  </image>
+  <image id="31" name="kristineberg_2409_2_3_frame_4655_jpg.rf.6f4bef28dad764875234b22cccf3f617.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="338.69,572.83;353.42,567.56;372.38,569.67;393.43,578.09;401.85,580.20;415.54,592.83;428.17,602.31;436.60,611.78;440.81,619.15;443.97,627.57;443.97,631.79;447.12,634.94;447.49,640.00;464.30,640.00;446.07,614.94;412.38,575.99;386.06,564.41;365.01,562.30" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="164.97,588.62;190.24,569.67;218.67,558.09;257.62,572.83;258.67,609.68;246.04,583.36;217.61,570.72;190.24,580.20;172.34,595.99" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="310.26,575.99;336.58,606.52;382.90,619.15;420.80,636.00;420.80,640.00;402.04,640.00;399.75,633.89;373.43,625.47;322.89,609.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="379.75,545.46;392.38,519.14;409.22,503.34;429.23,485.45;429.23,467.55;426.07,467.55;416.59,486.50;406.06,490.71;398.70,498.08;383.96,512.82;380.80,525.45" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="241.36,284.43;229.75,380.03;224.39,480.10;219.03,556.05;226.17,585.53;232.43,586.42;245.83,571.24;254.76,569.45;235.11,591.79;219.03,587.32;215.45,525.67;223.49,397.01;230.64,289.79;232.43,257.62" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="189.54,311.23;239.58,379.14;280.68,410.41;298.55,433.64;306.59,489.93;294.97,435.43;227.07,373.78" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="240.77,480.18;267.09,458.07;323.95,447.55;379.74,466.50;409.22,502.29;409.22,530.72;398.70,546.51;368.16,581.25;337.63,592.83;379.74,560.20;397.64,528.61;396.59,497.03;363.95,467.55;314.47,457.02" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="328.16,433.86;351.32,418.07;370.27,420.17;386.06,424.38;394.48,442.28;397.64,470.71;400.80,444.39;396.59,420.17;374.48,417.01;351.32,410.70" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="381.85,365.43;366.06,545.46;361.85,544.40;377.64,362.27" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="183.92,358.06;237.62,409.64;269.20,446.49;289.20,457.02;292.36,453.86;243.93,407.54" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="429.89,134.32;473.67,565.87;484.39,564.98;441.50,136.11" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="420.06,128.07;426.31,521.20;443.29,616.80;434.35,515.84;428.99,137.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="325.35,111.99;368.24,204.02;379.85,304.98;381.64,366.63;382.53,273.71;372.70,192.40" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="329.82,103.05;403.98,282.64;326.24,111.09" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="242.26,117.35;301.23,151.30;361.09,229.93;375.38,262.09;349.47,222.78;294.08,157.55" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="260.13,107.52;259.23,158.45;271.74,234.39;271.74,247.80;254.76,158.45;253.87,111.99" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="316.42,113.77;288.72,139.68;269.95,176.32;267.27,210.27;271.74,241.54;272.63,192.40;288.72,153.09;325.35,119.13" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="209.20,179.89;261.02,309.45;303.01,378.24;252.08,311.23;206.52,191.51" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="231.57,107.53;217.62,118.69;212.04,133.57;204.60,185.63;186.01,321.39;166.48,529.66;165.55,591.96;175.78,623.57;199.43,640.00;536.29,640.00;540.26,616.14;517.95,432.96;477.97,162.39;467.74,144.72;426.83,130.78;385.92,118.69;384.06,121.48;345.93,115.90;307.81,112.18;305.02,108.46;250.16,107.53" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="206.52,191.51;236.00,212.06;279.78,262.09;300.33,288.90;310.16,312.13;311.05,361.27;315.52,308.55;300.33,273.71;241.36,205.80;212.77,181.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="197.58,275.49;236.90,441.68;246.72,513.16;258.34,556.94;259.23,565.87;240.47,502.44;230.64,441.68;194.90,298.72" z_order="0">
+    </polygon>
+  </image>
+  <image id="32" name="kristineberg_2409_2_4_frame_1270_jpg.rf.d346515b757ea3d36da7e0a44b3fb35d.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="222.27,104.74;209.25,116.83;202.74,168.90;190.66,294.42;171.13,499.91;170.20,572.44;172.06,612.42;193.96,640.00;529.33,640.00;543.05,620.79;545.84,571.51;479.83,159.60;470.53,127.06;462.16,118.69;379.41,103.81;378.48,110.32;343.14,106.60;306.88,105.67;306.88,101.95" z_order="0">
+    </polygon>
+  </image>
+  <image id="33" name="kristineberg_2409_2_5_frame_1557_jpg.rf.ffcd3ff504bc274cf740f66ccb06afd0.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="243.65,87.08;228.78,94.51;218.55,114.97;195.30,286.05;167.41,518.51;166.48,579.87;180.43,611.49;225.06,629.15;249.23,629.15;270.62,630.08;289.93,640.00;538.79,640.00;541.19,618.93;519.81,391.12;497.50,213.50;483.50,135.40;449.14,122.41;399.86,107.53;383.13,105.67;320.83,94.51;320.83,89.86" z_order="0">
+    </polygon>
+  </image>
+  <image id="34" name="kristineberg_2409_2_6_frame_1456_jpg.rf.13e083ea013a2377feaeca159b5a7e08.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="232.35,370.69;261.83,363.32;300.78,386.48;322.89,418.07;335.53,458.07;356.58,510.71;395.54,615.99;397.58,640.00;407.34,640.00;402.91,612.84;349.21,465.44;321.84,388.59;288.15,358.06;252.36,350.69;233.41,350.69" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="201.93,626.70;229.56,542.38;277.74,467.28;223.90,533.17;192.72,613.23" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="243.65,93.58;228.78,99.16;218.55,120.55;204.60,221.90;174.85,469.23;164.62,556.63;171.13,603.12;188.80,626.36;238.79,640.00;240.62,640.00;260.39,631.01;280.85,631.01;291.63,640.00;538.47,640.00;542.12,623.57;517.95,377.18;491.91,167.97;481.69,137.28;394.28,108.46;392.42,111.25;318.04,102.88;318.04,97.30" z_order="0">
+    </polygon>
+  </image>
+  <image id="35" name="kristineberg_2409_2_8_frame_1085_jpg.rf.2f7291c731c58cfa04906224608b390d.jpg" width="640" height="640">
+    <polygon label="survey_roi" source="manual" occluded="0" points="232.50,94.51;218.55,110.32;210.18,152.16;192.52,278.62;178.57,387.40;163.69,527.80;163.69,588.24;177.64,618.93;205.53,633.80;265.04,639.38;538.40,639.38;537.47,613.35;512.37,366.95;484.48,155.88;467.74,135.42;390.56,114.04;385.92,117.76;314.32,107.53;315.25,101.95" z_order="0">
+    </polygon>
+  </image>
+  <image id="36" name="kristineberg_2409_2_9_frame_1408_jpg.rf.4bdd2e88dfa1958e786e96af2b34b679.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="327.37,457.62;340.10,551.02;349.44,541.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="291.70,488.19;305.29,599.42;315.23,640.00;306.95,640.00;293.40,579.89;287.46,503.47" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="307.84,478.00;325.67,595.18;314.63,605.36" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="310.38,461.86;332.46,592.63;307.84,478.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="316.33,243.64;334.16,247.89;356.24,276.76;365.58,315.82;367.27,326.01;388.50,325.16;377.46,317.52;355.39,257.23;325.67,238.55" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="302.74,344.69;362.18,278.46;353.69,265.72;304.44,330.25" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="340.10,386.29;286.61,508.57;290.85,476.30;322.27,372.71;315.48,418.56" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="408.88,308.18;429.26,338.74;429.26,376.95;428.41,404.97;422.47,424.50;414.82,421.96;424.16,397.33;424.16,369.31;424.16,344.69" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="402.09,300.53;397.84,381.20;399.54,414.31;410.58,346.39;408.88,308.18" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="440.30,252.98;432.66,297.99;408.03,296.29;408.88,210.53;413.13,244.49;413.97,286.95;428.41,291.19;436.05,246.19" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="378.31,119.67;395.29,144.30;412.28,185.05;425.01,198.64;398.69,134.96" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="284.91,215.62;278.97,235.15;284.06,279.31;289.16,300.53;284.06,324.31;276.42,354.03;277.27,393.94;276.42,431.30;285.76,491.58;273.87,478.85;268.78,367.61;278.12,320.91;278.12,300.53;273.02,229.21" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="303.59,326.86;286.61,489.89;290.00,321.76" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="262.83,356.58;353.69,382.90;436.90,466.11;430.11,442.34;366.42,372.71;317.18,352.33" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="328.88,242.00;342.39,202.39;373.90,181.68;415.32,214.99;467.54,269.01;507.15,312.23;499.95,269.91;423.42,194.28;383.81,163.67;363.10,164.57;339.69,186.18" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="350.04,569.17;373.43,537.57;387.33,538.83;405.03,579.29;425.89,634.91;427.92,640.00;445.22,640.00;425.25,601.41;401.24,544.52;393.65,533.15;384.80,529.35;370.90,529.99" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="381.68,460.39;400.30,544.70;447.21,640.00;456.88,640.00;460.29,637.27" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="234.36,98.23;223.20,105.67;212.97,119.62;203.67,176.34;189.73,300.93;176.71,418.09;166.48,525.94;165.55,583.59;171.13,612.42;181.36,629.15;208.47,640.00;537.57,640.00;538.40,634.73;540.26,584.52;510.51,344.63;483.55,163.32;473.32,136.35;456.58,124.27;387.78,109.39;387.78,110.32;309.67,103.81;309.67,98.23" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="408.03,575.65;395.29,637.63;409.73,637.63" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="449.64,528.94;497.19,636.78;480.21,637.63" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="364.73,364.22;416.52,358.27;412.28,337.05" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="368.97,382.90;378.31,365.91;406.33,305.63;364.73,364.22" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="193.21,454.22;216.98,468.66;245.00,499.23;261.13,552.72;276.42,612.16;288.31,610.46;273.87,556.12;255.19,500.07;233.96,464.41" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="289.16,573.10;348.59,529.79;292.55,584.14" z_order="0">
+    </polygon>
+  </image>
+  <image id="37" name="kristineberg_2409_2_9_frame_487_jpg.rf.d9f001c3da95e3fd7c435bfa5f924240.jpg" width="640" height="640">
+    <polygon label="seagrass" source="manual" occluded="0" points="521.81,504.32;487.00,534.04;455.58,568.00;455.58,640.00;467.47,640.00;467.47,571.40;489.55,541.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="435.20,284.40;397.84,375.26;391.05,371.86" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="203.39,629.14;278.12,553.57;194.05,624.05" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="378.31,399.03;369.82,514.51;354.54,531.49;353.69,514.51;367.27,494.98" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="372.37,531.49;430.96,569.70;445.39,601.12;445.39,640.00;434.78,640.00;439.45,601.97;425.01,571.40" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="410.58,490.73;447.94,584.14;439.76,640.00;438.31,640.00;440.30,590.93" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="318.87,372.71;385.10,326.01;435.20,248.74;438.60,271.66;356.24,372.71" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="374.92,159.58;337.55,273.36;322.27,331.10;323.12,403.28;316.33,334.50;344.35,230.91;363.03,167.22" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="271.32,112.88;305.29,292.04;296.80,360.82" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="341.80,150.24;306.14,234.30;296.80,284.40;301.89,363.37;302.74,409.22;290.00,304.78;305.29,200.34;338.40,140.90" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="346.05,427.05;373.22,554.42;349.44,471.20" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="385.95,114.58;346.89,337.89;345.20,465.26;374.92,560.36;348.59,513.66;340.95,348.93;356.24,236.00" z_order="0">
+    </polygon>
+    <polygon label="survey_roi" source="manual" occluded="0" points="239.01,92.65;224.13,101.02;216.69,119.62;209.25,164.25;190.66,287.91;172.99,452.49;164.62,554.77;171.13,608.70;186.94,625.43;233.43,637.52;266.90,634.73;285.86,640.00;536.44,640.00;540.26,617.07;515.16,363.23;484.48,150.30;468.67,130.78;394.28,109.39;389.63,110.32;317.11,101.02;317.11,94.51" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="336.71,211.38;390.20,387.14;397.84,377.80;348.59,207.13" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="312.08,269.12;414.82,241.94;409.73,226.66;326.52,258.08" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="454.73,297.99;498.04,347.23;515.02,370.16;514.17,348.93;481.05,314.12" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="457.28,435.54;438.60,563.76;453.03,575.65" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="463.22,420.26;459.83,570.55;447.94,575.65" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="521.81,504.32;487.00,534.04;455.58,568.00;455.58,640.00;467.47,640.00;467.47,571.40;489.55,541.68" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="257.74,340.44;291.70,354.03;305.29,387.14;297.65,412.62;286.61,397.33;286.61,360.82" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="435.20,284.40;397.84,375.26;391.05,371.86" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="203.39,629.14;278.12,553.57;194.05,624.05" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="378.31,399.03;369.82,514.51;354.54,531.49;353.69,514.51;367.27,494.98" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="372.37,531.49;430.96,569.70;445.39,601.12;445.39,640.00;434.78,640.00;439.45,601.97;425.01,571.40" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="410.58,490.73;447.94,584.14;439.76,640.00;438.31,640.00;440.30,590.93" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="318.87,372.71;385.10,326.01;435.20,248.74;438.60,271.66;356.24,372.71" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="374.92,159.58;337.55,273.36;322.27,331.10;323.12,403.28;316.33,334.50;344.35,230.91;363.03,167.22" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="271.32,112.88;305.29,292.04;296.80,360.82" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="341.80,150.24;306.14,234.30;296.80,284.40;301.89,363.37;302.74,409.22;290.00,304.78;305.29,200.34;338.40,140.90" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="346.05,427.05;373.22,554.42;349.44,471.20" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="385.95,114.58;346.89,337.89;345.20,465.26;374.92,560.36;348.59,513.66;340.95,348.93;356.24,236.00" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="312.08,269.12;414.82,241.94;409.73,226.66;326.52,258.08" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="454.73,297.99;498.04,347.23;515.02,370.16;514.17,348.93;481.05,314.12" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="457.28,435.54;438.60,563.76;453.03,575.65" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="463.22,420.26;459.83,570.55;447.94,575.65" z_order="0">
+    </polygon>
+    <polygon label="seagrass" source="manual" occluded="0" points="257.74,340.44;291.70,354.03;305.29,387.14;297.65,412.62;286.61,397.33;286.61,360.82" z_order="0">
+    </polygon>
+  </image>
+</annotations>

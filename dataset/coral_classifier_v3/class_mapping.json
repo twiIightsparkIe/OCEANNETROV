@@ -1,0 +1,30 @@
+{
+    "classes": [
+        "branching",
+        "encrusting",
+        "foliose",
+        "massive",
+        "mushroom",
+        "submassive",
+        "tabulate"
+    ],
+    "mapping": {
+        "0": 0,
+        "1": 6,
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "5": 0,
+        "6": 5,
+        "7": 4
+    },
+    "class_weights": {
+        "branching": 0.42178571428571426,
+        "encrusting": 0.6260270341902995,
+        "foliose": 2.6780045351473922,
+        "massive": 0.6830537883169462,
+        "mushroom": 2.1221922731356693,
+        "submassive": 2.135623869801085,
+        "tabulate": 3.9235880398671097
+    }
+}

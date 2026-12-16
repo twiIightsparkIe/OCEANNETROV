@@ -1,0 +1,19 @@
+path: /Users/queenshauliaa/PycharmProjects/OCEANNETROV/dataset/external_coral_lini_detection_v1
+train: test/images
+val: test/images
+test: test/images
+nc: 7
+names:
+- branching
+- encrusting
+- foliose
+- massive
+- mushroom
+- submassive
+- tabulate
+roboflow:
+  workspace: lini-foundation
+  project: lini-coral-forms-3.0
+  version: 10
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/lini-foundation/lini-coral-forms-3.0/dataset/10
